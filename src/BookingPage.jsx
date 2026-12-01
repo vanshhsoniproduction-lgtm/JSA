@@ -1,0 +1,319 @@
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from './api';
+import './JsaPortal.css';
+
+const STALL_SIZES = [1, 3, 6, 9, 12, 18, 27, 36];
+
+export default function BookingPage() {
+  const [mode, setMode] = useState('new'); // 'new' | 'existing'
+  const [settings, setSettings] = useState(null);
+  const [gstinSearch, setGstinSearch] = useState('');
+  const [existingExhibitor, setExistingExhibitor] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [mockPayment, setMockPayment] = useState(null);
+
+  const [form, setForm] = useState({
+    name: '',
+    mobile: '',
+    email: '',
+    company_name: '',
+    company_gstin: '',
+    company_email: '',
+    company_contact: '',
+    company_city: '',
+    company_state: '',
+    company_country: 'India',
+    contact_person: '',
+    coordinator_mobile: '',
+    category: 'Exhibitor',
+    stall_size: 9,
+  });
+
+  useEffect(() => {
+    apiRequest('/settings/public/')
+      .then(setSettings)
+      .catch(() => {});
+  }, []);
+
+  const calcPrice = (size) => {
+    if (!settings) return 0;
+    const base = parseFloat(settings.base_price || '1');
+    const inc = parseFloat(settings.price_increment || '0.1');
+    if (size <= 1) return base;
+    return Number((base + size * inc).toFixed(2));
+  };
+
+  const handleField = (k, v) => setForm((prev) => ({ ...prev, [k]: v }));
+
+  const handleLookup = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setLoading(true);
+    try {
+      const res = await apiRequest(`/exhibitors/lookup/?gstin=${encodeURIComponent(gstinSearch.trim())}`);
+      setExistingExhibitor(res.exhibitor);
+      setForm({
+        name: res.exhibitor.name || '',
+        mobile: res.exhibitor.mobile || '',
+        email: res.exhibitor.email || '',
+        company_name: res.exhibitor.company_name || '',
+        company_gstin: res.exhibitor.company_gstin || '',
+        company_email: res.exhibitor.company_email || '',
+        company_contact: res.exhibitor.company_contact || '',
+        company_city: res.exhibitor.company_city || '',
+        company_state: res.exhibitor.company_state || '',
+        company_country: res.exhibitor.company_country || 'India',
+        contact_person: res.exhibitor.contact_person || '',
+        coordinator_mobile: res.exhibitor.coordinator_mobile || '',
+        category: res.exhibitor.category || 'Exhibitor',
+        stall_size: res.exhibitor.stall_size || 9,
+      });
+    } catch (err) {
+      setExistingExhibitor(null);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const launchRazorpayOrMock = (payment) => {
+    if (payment.is_mock || !window.Razorpay) {
+      setMockPayment(payment);
+      return;
+    }
+    const rzp = new window.Razorpay({
+      key: payment.key_id,
+      amount: payment.amount_paise,
+      currency: payment.currency,
+      name: 'JSA Silver Show',
+      description: 'Stall Booking Payment',
+      order_id: payment.order_id,
+      handler: async (response) => {
+        try {
+          const verified = await apiRequest('/payments/verify/', {
+            method: 'POST',
+            body: JSON.stringify(response),
+          });
+          setSuccess(`Booking & Payment confirmed! Reg No: ${verified.exhibitor.reg_no}`);
+        } catch (err) {
+          setError(err.message);
+        }
+      },
+    });
+    rzp.open();
+  };
+
+  const handleCompleteMockPayment = async () => {
+    if (!mockPayment) return;
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiRequest('/payments/verify/', {
+        method: 'POST',
+        body: JSON.stringify({
+          razorpay_order_id: mockPayment.order_id,
+          razorpay_payment_id: `pay_mock_${Date.now()}`,
+          razorpay_signature: 'mock_signature',
+        }),
+      });
+      setMockPayment(null);
+      setExistingExhibitor(res.exhibitor);
+      setSuccess(`Payment successful! Reg No: ${res.exhibitor.reg_no} | Stall Size: ${res.exhibitor.stall_size} sqm`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setLoading(true);
+    try {
+      const endpoint = mode === 'new' ? '/exhibitors/new-booking/' : '/exhibitors/upgrade-booking/';
+      const res = await apiRequest(endpoint, {
+        method: 'POST',
+        body: JSON.stringify(form),
+      });
+      if (res.payment_required && res.payment) {
+        launchRazorpayOrMock(res.payment);
+      } else {
+        setSuccess(`Booking updated! Reg No: ${res.exhibitor.reg_no}`);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const currentSize = existingExhibitor ? existingExhibitor.stall_size : 0;
+  const payableAmount =
+    mode === 'new'
+      ? calcPrice(Number(form.stall_size))
+      : Math.max(0, Number((calcPrice(Number(form.stall_size)) - calcPrice(currentSize)).toFixed(2)));
+
+  return (
+    <div className="jsa-portal-wrap">
+      <div className="jsa-card">
+        <h2 style={{ marginTop: 0 }}>Exhibitor Stall Booking</h2>
+
+        <div className="jsa-tabs">
+          <button
+            type="button"
+            className={`jsa-tab-btn ${mode === 'new' ? 'active' : ''}`}
+            onClick={() => {
+              setMode('new');
+              setExistingExhibitor(null);
+              setError('');
+              setSuccess('');
+            }}
+          >
+            New Booking
+          </button>
+          <button
+            type="button"
+            className={`jsa-tab-btn ${mode === 'existing' ? 'active' : ''}`}
+            onClick={() => {
+              setMode('existing');
+              setError('');
+              setSuccess('');
+            }}
+          >
+            Existing User (GSTIN Lookup)
+          </button>
+        </div>
+
+        {error && <div className="jsa-alert jsa-alert-error">{error}</div>}
+        {success && <div className="jsa-alert jsa-alert-success">{success}</div>}
+
+        {mode === 'existing' && (
+          <form onSubmit={handleLookup} style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              placeholder="Enter Company GSTIN (e.g. 08DCMPG0017G1ZX)"
+              value={gstinSearch}
+              onChange={(e) => setGstinSearch(e.target.value.toUpperCase())}
+              required
+              style={{ flex: 1, minWidth: 240, padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+            />
+            <button type="submit" className="jsa-btn" disabled={loading}>
+              {loading ? 'Searching...' : 'Fetch Details'}
+            </button>
+          </form>
+        )}
+
+        {(mode === 'new' || existingExhibitor) && (
+          <form onSubmit={handleSubmit}>
+            <div className="jsa-grid">
+              <div className="jsa-field">
+                <label>Company GSTIN *</label>
+                <input
+                  value={form.company_gstin}
+                  onChange={(e) => handleField('company_gstin', e.target.value.toUpperCase())}
+                  disabled={mode === 'existing'}
+                  required
+                />
+              </div>
+              <div className="jsa-field">
+                <label>Company Name *</label>
+                <input
+                  value={form.company_name}
+                  onChange={(e) => handleField('company_name', e.target.value)}
+                  disabled={mode === 'existing'}
+                  required
+                />
+              </div>
+              <div className="jsa-field">
+                <label>Applicant Name *</label>
+                <input value={form.name} onChange={(e) => handleField('name', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>Mobile *</label>
+                <input value={form.mobile} onChange={(e) => handleField('mobile', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>Email</label>
+                <input type="email" value={form.email} onChange={(e) => handleField('email', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Contact Person</label>
+                <input value={form.contact_person} onChange={(e) => handleField('contact_person', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Coordinator Mobile</label>
+                <input value={form.coordinator_mobile} onChange={(e) => handleField('coordinator_mobile', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Company Contact</label>
+                <input value={form.company_contact} onChange={(e) => handleField('company_contact', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Company City *</label>
+                <input value={form.company_city} onChange={(e) => handleField('company_city', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>Company State *</label>
+                <input value={form.company_state} onChange={(e) => handleField('company_state', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>
+                  Stall Size (sqm) {mode === 'existing' ? `(Current: ${currentSize} sqm — can only increase)` : ''}
+                </label>
+                <select
+                  value={form.stall_size}
+                  onChange={(e) => handleField('stall_size', Number(e.target.value))}
+                >
+                  {STALL_SIZES.filter((s) => (mode === 'existing' ? s >= currentSize : true)).map((s) => (
+                    <option key={s} value={s}>
+                      {s} sqm (₹{calcPrice(s)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
+                Payable Amount: ₹{payableAmount}
+              </div>
+              <button type="submit" className="jsa-btn" disabled={loading}>
+                {loading
+                  ? 'Processing...'
+                  : payableAmount > 0 && settings?.payment_enabled
+                  ? `Pay ₹${payableAmount} & Confirm`
+                  : 'Save & Confirm'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+
+      {mockPayment && (
+        <div className="jsa-modal-backdrop">
+          <div className="jsa-modal">
+            <h3 style={{ marginTop: 0 }}>Test Payment (Mock Razorpay)</h3>
+            <p style={{ color: '#475569' }}>
+              Order ID: <strong>{mockPayment.order_id}</strong>
+              <br />
+              Amount: <strong>₹{mockPayment.amount}</strong>
+            </p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
+              <button type="button" className="jsa-btn jsa-btn-secondary" onClick={() => setMockPayment(null)}>
+                Cancel
+              </button>
+              <button type="button" className="jsa-btn" onClick={handleCompleteMockPayment} disabled={loading}>
+                {loading ? 'Verifying...' : 'Simulate Payment Success'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

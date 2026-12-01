@@ -10,3 +10,13 @@ lerna-debug.log*
 node_modules
 .DS_Store
 *.local
+j
+
+# Backend & Secrets
+backend/venv/
+backend/.env
+backend/db.sqlite3
+__pycache__/
+*.pyc
+.DS_Store
+dist/

@@ -39,6 +39,9 @@ import './App.css';
 
 import ContactPage from './ContactPage';
 import SponsorshipPage from './SponsorshipPage';
+import BookingPage from './BookingPage';
+import CheckAllotmentPage from './CheckAllotmentPage';
+import AdminPanel from './AdminPanel';
 
 // Clean SVG Instagram Icon
 const InstagramIcon = ({ size = 18, className = "" }) => (
@@ -313,11 +316,15 @@ const NAV_ITEMS = [
   { id: 'gallery', label: 'Gallery' },
   { id: 'news-events', label: 'News & Events' },
   { id: 'sponsorship', label: 'Sponsorship' },
+  { id: 'book-stall', label: 'Book Stall' },
+  { id: 'check-allotment', label: 'Check Allotment' },
   { id: 'contact', label: 'Contact' },
 ];
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
+  const [currentPage, setCurrentPage] = useState(() =>
+    window.location.pathname === '/admin' ? 'admin' : 'home'
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [galleryFilter, setGalleryFilter] = useState('all');
@@ -389,13 +396,10 @@ export default function App() {
     const checkRoute = () => {
       const hash = window.location.hash.toLowerCase();
       const path = window.location.pathname.toLowerCase();
-      if (
-        hash.includes('admin') ||
-        path.includes('admin') ||
-        hash.includes('register') ||
-        path.includes('register')
-      ) {
-        window.location.href = FORM_URL;
+      if (hash.includes('admin') || path.includes('admin')) {
+        setCurrentPage('admin');
+      } else if (hash.includes('register') || path.includes('register')) {
+        setCurrentPage('book-stall');
       } else if (hash === '#contact' || hash === '#/contact' || path.includes('contact')) {
         setCurrentPage('contact');
       } else if (hash.includes('sponsor')) {
@@ -587,7 +591,7 @@ export default function App() {
                   </button>
 
                   <button 
-                    onClick={goToForm} 
+                    onClick={() => { setCurrentPage('book-stall'); window.scrollTo(0, 0); }} 
                     className="btn-hero-secondary"
                   >
                     <span>EXHIBITOR INTENT</span>
@@ -1863,6 +1867,12 @@ export default function App() {
       {currentPage === 'sponsorship' && (
         <SponsorshipPage onGoToForm={goToForm} />
       )}
+
+      {currentPage === 'book-stall' && <BookingPage />}
+
+      {currentPage === 'check-allotment' && <CheckAllotmentPage />}
+
+      {currentPage === 'admin' && <AdminPanel />}
 
       {/* HIGH-AESTHETIC REGISTRATION CTA BANNER — PARALLAX WINDOW REVEAL */}
       <section className="registration-cta-banner">
