@@ -42,6 +42,7 @@ import SponsorshipPage from './SponsorshipPage';
 import BookingPage from './BookingPage';
 import CheckAllotmentPage from './CheckAllotmentPage';
 import AdminPanel from './AdminPanel';
+import PoliciesPage from './PoliciesPage';
 
 // Clean SVG Instagram Icon
 const InstagramIcon = ({ size = 18, className = "" }) => (
@@ -1874,6 +1875,16 @@ export default function App() {
 
       {currentPage === 'admin' && <AdminPanel />}
 
+      {['privacy', 'terms', 'refund', 'shipping'].includes(currentPage) && (
+        <PoliciesPage
+          policyKey={currentPage}
+          onSelectPolicy={(key) => {
+            setCurrentPage(key);
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
+
       {/* HIGH-AESTHETIC REGISTRATION CTA BANNER — PARALLAX WINDOW REVEAL */}
       <section className="registration-cta-banner">
         <div className="cta-banner-overlay"></div>
@@ -1999,9 +2010,13 @@ export default function App() {
           <div className="footer-bottom">
             <p className="f-copyright">© 2026 JSA Silver Show. All rights reserved.</p>
             <div className="f-bottom-links">
-              <a href="#">Privacy Policy</a>
+              <a href="#privacy" onClick={(e) => { e.preventDefault(); setCurrentPage('privacy'); window.scrollTo(0, 0); }}>Privacy Policy</a>
               <span>•</span>
-              <a href="#">Terms & Conditions</a>
+              <a href="#terms" onClick={(e) => { e.preventDefault(); setCurrentPage('terms'); window.scrollTo(0, 0); }}>Terms & Conditions</a>
+              <span>•</span>
+              <a href="#refund" onClick={(e) => { e.preventDefault(); setCurrentPage('refund'); window.scrollTo(0, 0); }}>Refund Policy</a>
+              <span>•</span>
+              <a href="#shipping" onClick={(e) => { e.preventDefault(); setCurrentPage('shipping'); window.scrollTo(0, 0); }}>Shipping Policy</a>
             </div>
           </div>
         </div>
