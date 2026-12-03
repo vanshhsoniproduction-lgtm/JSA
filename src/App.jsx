@@ -35,14 +35,14 @@ import {
   Plane,
   CheckCircle2
 } from 'lucide-react';
-import './App.css';
+import './styles/App.css';
 
-import ContactPage from './ContactPage';
-import SponsorshipPage from './SponsorshipPage';
-import BookingPage from './BookingPage';
-import CheckAllotmentPage from './CheckAllotmentPage';
-import AdminPanel from './AdminPanel';
-import PoliciesPage from './PoliciesPage';
+import ContactPage from './pages/ContactPage';
+import SponsorshipPage from './pages/SponsorshipPage';
+import BookingPage from './pages/BookingPage';
+import CheckAllotmentPage from './pages/CheckAllotmentPage';
+import AdminPanel from './pages/AdminPanel';
+import PoliciesPage from './pages/PoliciesPage';
 
 // Clean SVG Instagram Icon
 const InstagramIcon = ({ size = 18, className = "" }) => (
@@ -232,51 +232,51 @@ const SHOW_COMMITTEE = [
 const EXHIBITORS_LIST = [
   { name: "ARIES", logo: "/logopartners/ARIES/Aries (1).png" },
   { name: "Aadiyogi Jewellers", logo: null },
-  { name: "Albeli jewellers", logo: "/logopartners/Albeli jewellers/WhatsApp Image 2026-09-18 at 14.58.12.jpeg" },
-  { name: "balaji silver arts", logo: "/logopartners/balaji silver arts/WhatsApp Image 2026-09-23 at 11.33.49 AM.jpeg" },
-  { name: "Bhavy Sawariya Jewels", logo: "/logopartners/Bhavy Sawariya Jewels/WhatsApp Image 2026-09-18 at 14.47.24.jpeg" },
-  { name: "chandika pearls", logo: "/logopartners/chandika pearls/WhatsApp Image 2026-09-23 at 1.34.14 PM (1).jpeg" },
+  { name: "Albeli jewellers", logo: "/logopartners/Albeli jewellers/WhatsApp Image 2027-09-18 at 14.58.12.jpeg" },
+  { name: "balaji silver arts", logo: "/logopartners/balaji silver arts/WhatsApp Image 2027-09-23 at 11.33.49 AM.jpeg" },
+  { name: "Bhavy Sawariya Jewels", logo: "/logopartners/Bhavy Sawariya Jewels/WhatsApp Image 2027-09-18 at 14.47.24.jpeg" },
+  { name: "chandika pearls", logo: "/logopartners/chandika pearls/WhatsApp Image 2027-09-23 at 1.34.14 PM (1).jpeg" },
   { name: "CHHOTI BAI JEWELLERS", logo: "/logopartners/CHHOTI BAI JEWELLERS/CHHOTI BAI LOGO.png" },
   { name: "DBR GEMS", logo: "/logopartners/DBR GEMS/1000019779.jpg.jpeg" },
   { name: "derewala gems and jewellers", logo: null },
-  { name: "DIVINE JEWELS", logo: "/logopartners/DIVINE JEWELS/WhatsApp Image 2026-09-22 at 11.51.22.jpeg" },
+  { name: "DIVINE JEWELS", logo: "/logopartners/DIVINE JEWELS/WhatsApp Image 2027-09-22 at 11.51.22.jpeg" },
   { name: "divinity techno solutions", logo: null },
-  { name: "FLAUNT JEWELRY", logo: "/logopartners/FLAUNT JEWELRY/WhatsApp Image 2026-09-21 at 17.29.54.jpeg" },
+  { name: "FLAUNT JEWELRY", logo: "/logopartners/FLAUNT JEWELRY/WhatsApp Image 2027-09-21 at 17.29.54.jpeg" },
   { name: "Fortune Charms Inc", logo: "/logopartners/Fortune Charms Inc/FCI (1).png" },
-  { name: "gems india", logo: "/logopartners/gems india/WhatsApp Image 2026-09-23 at 3.14.18 PM.jpeg" },
+  { name: "gems india", logo: "/logopartners/gems india/WhatsApp Image 2027-09-23 at 3.14.18 PM.jpeg" },
   { name: "gomes gems", logo: "/logopartners/gomes gems/2242cbc5-259a-4246-97d4-d36209cf3e53.png" },
   { name: "GP SILVER", logo: "/logopartners/GP SILVER/GP Silvers Logo.png" },
-  { name: "HINN THAR HASTSHILP", logo: "/logopartners/HINN THAR HASTSHILP/WhatsApp Image 2026-09-23 at 3.03.40 PM (1).jpeg" },
+  { name: "HINN THAR HASTSHILP", logo: "/logopartners/HINN THAR HASTSHILP/WhatsApp Image 2027-09-23 at 3.03.40 PM (1).jpeg" },
   { name: "J P ENTERPRISES", logo: "/logopartners/J P ENTERPRISES/Jashn Logo 3D.png" },
   { name: "jalash", logo: "/logopartners/jalash/Jalash logo.png" },
-  { name: "Jawahar international", logo: "/logopartners/Jawahar international/WhatsApp Image 2026-09-18 at 12.41.41.jpeg" },
-  { name: "JIVA JEWELLERY", logo: "/logopartners/JIVA JEWELLERY/WhatsApp Image 2026-09-21 at 17.20.11.jpeg" },
-  { name: "Kanak Gem & Jewelry", logo: "/logopartners/Kanak Gem & Jewelry/WhatsApp Image 2026-09-18 at 18.01.33.jpeg" },
+  { name: "Jawahar international", logo: "/logopartners/Jawahar international/WhatsApp Image 2027-09-18 at 12.41.41.jpeg" },
+  { name: "JIVA JEWELLERY", logo: "/logopartners/JIVA JEWELLERY/WhatsApp Image 2027-09-21 at 17.20.11.jpeg" },
+  { name: "Kanak Gem & Jewelry", logo: "/logopartners/Kanak Gem & Jewelry/WhatsApp Image 2027-09-18 at 18.01.33.jpeg" },
   { name: "KAPISH SILVER", logo: "/logopartners/KAPISH SILVER/kj  final logo -01.png" },
   { name: "KATTA'S GEMS & JEWELS", logo: "/logopartners/KATTA_S GEMS & JEWELS/Logo Final Jeweler (1).png" },
   { name: "kay luxe", logo: null },
-  { name: "koshore motiwala", logo: "/logopartners/koshore motiwala/WhatsApp Image 2026-09-23 at 3.10.44 PM.jpeg" },
-  { name: "KRISHNAM JEWELLERS", logo: "/logopartners/KRISHNAM JEWELLERS/WhatsApp Image 2026-09-18 at 12.29.13 PM (14).jpeg" },
+  { name: "koshore motiwala", logo: "/logopartners/koshore motiwala/WhatsApp Image 2027-09-23 at 3.10.44 PM.jpeg" },
+  { name: "KRISHNAM JEWELLERS", logo: "/logopartners/KRISHNAM JEWELLERS/WhatsApp Image 2027-09-18 at 12.29.13 PM (14).jpeg" },
   { name: "LAAVI DHURV CREATIONS", logo: "/logopartners/LAAVI DHURV CREATIONS/LDC GOLD logo.png" },
-  { name: "LASHKARI EXPORTS", logo: "/logopartners/LASHKARI EXPORTS/WhatsApp Image 2026-09-18 at 12.29.13 PM (19).jpeg" },
-  { name: "lohiya's silver galleria pvt ltd", logo: "/logopartners/lohiya_s silver galleria pvt ltd/WhatsApp Image 2026-09-23 at 4.09.08 PM.jpeg" },
+  { name: "LASHKARI EXPORTS", logo: "/logopartners/LASHKARI EXPORTS/WhatsApp Image 2027-09-18 at 12.29.13 PM (19).jpeg" },
+  { name: "lohiya's silver galleria pvt ltd", logo: "/logopartners/lohiya_s silver galleria pvt ltd/WhatsApp Image 2027-09-23 at 4.09.08 PM.jpeg" },
   { name: "MAHAL JEWELS", logo: "/logopartners/MAHAL JEWELS/461967710_1679860362796205_4586781853880899257_n.jpg" },
   { name: "Mahaveer Jewellery House", logo: "/logopartners/Mahaveer Jewellery House/Logo 2 png.png" },
-  { name: "marvy jewels", logo: "/logopartners/marvy jewels/WhatsApp Image 2026-09-21 at 15.15.27.jpeg" },
-  { name: "MORCHANDRIKA HANDICRAFTS", logo: "/logopartners/MORCHANDRIKA HANDICRAFTS/WhatsApp Image 2026-09-18 at 11.44.21.jpeg" },
-  { name: "My SILVERATI By MAGS Gems", logo: "/logopartners/My SILVERATI By MAGS Gems/WhatsApp Image 2026-09-18 at 11.50.06.jpeg" },
+  { name: "marvy jewels", logo: "/logopartners/marvy jewels/WhatsApp Image 2027-09-21 at 15.15.27.jpeg" },
+  { name: "MORCHANDRIKA HANDICRAFTS", logo: "/logopartners/MORCHANDRIKA HANDICRAFTS/WhatsApp Image 2027-09-18 at 11.44.21.jpeg" },
+  { name: "My SILVERATI By MAGS Gems", logo: "/logopartners/My SILVERATI By MAGS Gems/WhatsApp Image 2027-09-18 at 11.50.06.jpeg" },
   { name: "Nobel Gems and Jewels", logo: "/logopartners/Nobel Gems and Jewels/NOBLE ab01 Final File Logo Variation one.png" },
   { name: "PICHOLA PRIVATE LIMITED", logo: "/logopartners/PICHOLA PRIVATE LIMITED/Full Logo - Mauvepink.png" },
-  { name: "Ratnavali Arts", logo: "/logopartners/Ratnavali Arts/WhatsApp Image 2026-09-18 at 12.32.07.jpeg" },
+  { name: "Ratnavali Arts", logo: "/logopartners/Ratnavali Arts/WhatsApp Image 2027-09-18 at 12.32.07.jpeg" },
   { name: "RAVI JEWELLERS JAIPUR", logo: "/logopartners/RAVI JEWELLERS JAIPUR/Ravi Jewellers New.jpg.jpeg" },
   { name: "riddhi jewel", logo: null },
   { name: "Ridhi Siddhi Gem and Jewellery", logo: null },
   { name: "RK Silver", logo: "/logopartners/RK Silver/Rk Silver Logo.png" },
   { name: "SACHI DESIGN CREATION", logo: "/logopartners/SACHI DESIGN CREATION/Sachi Jaipur - NEW Logo.png" },
-  { name: "shimla impex", logo: "/logopartners/shimla impex/WhatsApp Image 2026-09-18 at 12.03.56.jpeg" },
-  { name: "SHREE DEREWALA JEWELLERS", logo: "/logopartners/SHREE DEREWALA JEWELLERS/WhatsApp Image 2026-09-18 at 12.29.13 PM (17).jpeg" },
-  { name: "SHREE GEMS & JEWELLERS", logo: "/logopartners/SHREE GEMS & JEWELLERS/WhatsApp Image 2026-09-18 at 12.29.13 PM (1).jpeg" },
-  { name: "shree jaipur silver", logo: "/logopartners/shree jaipur silver/WhatsApp Image 2026-09-23 at 1.25.55 PM (1).jpeg" },
+  { name: "shimla impex", logo: "/logopartners/shimla impex/WhatsApp Image 2027-09-18 at 12.03.56.jpeg" },
+  { name: "SHREE DEREWALA JEWELLERS", logo: "/logopartners/SHREE DEREWALA JEWELLERS/WhatsApp Image 2027-09-18 at 12.29.13 PM (17).jpeg" },
+  { name: "SHREE GEMS & JEWELLERS", logo: "/logopartners/SHREE GEMS & JEWELLERS/WhatsApp Image 2027-09-18 at 12.29.13 PM (1).jpeg" },
+  { name: "shree jaipur silver", logo: "/logopartners/shree jaipur silver/WhatsApp Image 2027-09-23 at 1.25.55 PM (1).jpeg" },
   { name: "silver source jewellery", logo: null },
   { name: "sumanglam gold creations pvt ltd", logo: null },
   { name: "tarqash jewels", logo: null },
@@ -289,21 +289,21 @@ const NEWS_EVENTS = [
   {
     image: "/birla-auditorium.jpg",
     tag: "Press Release",
-    date: "15 September 2026",
-    title: "Grand Launch: JSA Silver Show 2026 Announced at BM Birla Auditorium",
+    date: "15 September 2027",
+    title: "Grand Launch: JSA Silver Show 2027 Announced at BM Birla Auditorium",
     desc: "JSA Silver Show officially unveils the premier B2B expo roadmap, uniting over 175 leading silver manufacturers and 10,000 national trade buyers."
   },
   {
     image: "/hero-slide-1.jpg",
     tag: "Industry Milestone",
-    date: "24 September 2026",
+    date: "24 September 2027",
     title: "Nationwide Delegations: 25+ Sarafa Associations Extend Full Charter Support",
     desc: "Apex jewellery bodies and regional Sarafa Sansthans across Delhi, Mumbai, Chennai, and Rajasthan unite to facilitate pan-India retail buyer delegations."
   },
   {
     image: "/hero-slide-2.jpg",
     tag: "Digital Innovation",
-    date: "28 September 2026",
+    date: "28 September 2027",
     title: "Digital Accreditation & Spot Bullion Tracking Launched for Visitors",
     desc: "Pre-registered trade delegates can now receive verified instant QR passes and real-time Rajasthan silver spot rates directly through our portal."
   }
@@ -447,13 +447,11 @@ export default function App() {
   }, []);
 
   const heroCarouselImages = [
-    "/hero/w1.jpeg",
-    "/hero/w2.jpeg",
-    "/hero/w6.jpg",
-    "/hero/WhatsApp Image 2026-09-30 at 11.10.20.jpeg",
-    "/hero/WhatsApp Image 2026-09-30 at 11.10.20 (1).jpeg",
-    "/hero/WhatsApp Image 2026-09-30 at 11.10.20 (2).jpeg",
-    "/hero/WhatsApp Image 2026-09-30 at 11.11.33.jpeg"
+    "/hero/hero-2027-1.jpg",
+    "/hero/hero-2027-2.jpg",
+    "/hero/hero-2027-3.jpg",
+    "/hero/hero-2027-4.jpg",
+    "/hero/hero-2027-5.jpg"
   ];
 
   useEffect(() => {
@@ -605,7 +603,7 @@ export default function App() {
               <div className="hero-content-stack">
                 <h1 className="hero-fullscreen-title font-serif">
                   JSA Silver <br className="hero-break" />
-                  <span className="text-shimmer-pink">Show 2026</span>
+                  <span className="text-shimmer-pink">Show 2027</span>
                 </h1>
 
                 <p className="hero-tagline-lead">
@@ -614,7 +612,7 @@ export default function App() {
 
                 <div className="hero-subheading-line hero-badge-glow">
                   <span className="live-sparkle-dot"></span>
-                  <span>22, 23, 24 NOVEMBER 2026 • BM BIRLA AUDITORIUM, JAIPUR</span>
+                  <span>12, 13, 14 NOVEMBER 2027 • BM BIRLA AUDITORIUM, JAIPUR</span>
                 </div>
 
                 <div className="hero-cta-row">
@@ -840,7 +838,7 @@ export default function App() {
                     <div>
                       <span className="section-kicker">UNITED INDUSTRY LEADERSHIP</span>
                       <h2 className="section-title font-serif">Supporting Associations</h2>
-                      <p className="section-lead">Apex jewellery bodies and regional Sarafa Sansthans extending their esteemed patronship to JSA Silver Show 2026.</p>
+                      <p className="section-lead">Apex jewellery bodies and regional Sarafa Sansthans extending their esteemed patronship to JSA Silver Show 2027.</p>
                     </div>
                     <div className="scroll-arrow-controls">
                       <button 
@@ -900,7 +898,7 @@ export default function App() {
                     <div>
                       <span className="section-kicker">SHOWCASE PARTICIPANTS</span>
                       <h2 className="section-title font-serif">Our Exhibitors</h2>
-                      <p className="section-lead">Distinguished manufacturers, wholesalers, export houses, and master artisans participating in JSA Silver Show 2026.</p>
+                      <p className="section-lead">Distinguished manufacturers, wholesalers, export houses, and master artisans participating in JSA Silver Show 2027.</p>
                     </div>
                     <div className="scroll-arrow-controls">
                       <button 
@@ -1039,7 +1037,7 @@ export default function App() {
                             <h3 className="insta-handle">@jsasilvershow</h3>
                             <BadgeCheck size={16} className="insta-check-ico" />
                           </div>
-                          <p className="insta-tagline">JSA Silver Show 2026 • JSA Official</p>
+                          <p className="insta-tagline">JSA Silver Show 2027 • JSA Official</p>
                         </div>
                       </div>
 
@@ -1115,7 +1113,7 @@ export default function App() {
                   <div>
                     <span className="section-kicker">UPDATES &amp; PRESS</span>
                     <h2 className="section-title font-serif">News &amp; Events</h2>
-                    <p className="section-lead">Stay informed with the latest announcements, media releases, and milestones from JSA Silver Show 2026.</p>
+                    <p className="section-lead">Stay informed with the latest announcements, media releases, and milestones from JSA Silver Show 2027.</p>
                   </div>
                   <div className="scroll-arrow-controls mobile-only-flex">
                     <button 
@@ -1277,7 +1275,7 @@ export default function App() {
                 <div className="au-section-heading-block">
                   <span className="au-section-kicker">02 • EXECUTIVE LEADERSHIP</span>
                   <h2 className="au-section-title font-serif">Board of Trustees</h2>
-                  <p className="au-section-sub">The core executive team steering JSA Silver Show 2026 — strategic planning, industry governance, and operational integrity.</p>
+                  <p className="au-section-sub">The core executive team steering JSA Silver Show 2027 — strategic planning, industry governance, and operational integrity.</p>
                 </div>
                 <div className="au-members-grid">
                   {BOARD_OF_TRUSTEES.map((t, i) => (
@@ -1367,7 +1365,7 @@ export default function App() {
                 <div className="portal-hero-content">
                   <span className="portal-pill-badge">
                     <Sparkles size={14} />
-                    <span>EXHIBITOR PROFILE • JSA SILVER SHOW 2026</span>
+                    <span>EXHIBITOR PROFILE • JSA SILVER SHOW 2027</span>
                   </span>
                   <h1 className="portal-hero-title font-serif">
                     Exhibitor Profile
@@ -1514,7 +1512,7 @@ export default function App() {
               <div className="portal-cta-capsule">
                 <div className="portal-cta-text">
                   <span className="cta-kicker">CONNECT TO GROWTH</span>
-                  <h2 className="cta-h2 font-serif">Ready to Exhibit at JSA Silver Show 2026?</h2>
+                  <h2 className="cta-h2 font-serif">Ready to Exhibit at JSA Silver Show 2027?</h2>
                   <p className="cta-p">Submit your space intent now to lock your preferred booth location and connect with pan-India retail buyers.</p>
                 </div>
                 <div className="portal-cta-actions">
@@ -1545,7 +1543,7 @@ export default function App() {
                 <div className="portal-hero-content">
                   <span className="portal-pill-badge visitor-badge">
                     <Sparkles size={14} />
-                    <span>TRADE VISITOR PROFILE • JSA SILVER SHOW 2026</span>
+                    <span>TRADE VISITOR PROFILE • JSA SILVER SHOW 2027</span>
                   </span>
                   <h1 className="portal-hero-title font-serif">
                     Visitor Profile
@@ -1857,10 +1855,10 @@ export default function App() {
             <div className="container">
               <RevealSection>
                 <div className="section-head text-center">
-                  <span className="section-kicker">OFFICIAL PRESS DESK • JSA SILVER SHOW 2026</span>
+                  <span className="section-kicker">OFFICIAL PRESS DESK • JSA SILVER SHOW 2027</span>
                   <h1 className="section-title font-serif">News &amp; Events</h1>
                   <p className="section-lead max-w-2xl mx-auto">
-                    Stay informed with the latest announcements, media releases, and milestones from JSA Silver Show 2026.
+                    Stay informed with the latest announcements, media releases, and milestones from JSA Silver Show 2027.
                   </p>
                 </div>
               </RevealSection>
@@ -1929,7 +1927,7 @@ export default function App() {
               <div className="cta-banner-content">
                 <span className="cta-pill-kicker">
                   <span className="live-sparkle-dot"></span>
-                  22, 23, 24 NOVEMBER 2026 • BM BIRLA AUDITORIUM, JAIPUR
+                  12, 13, 14 NOVEMBER 2027 • BM BIRLA AUDITORIUM, JAIPUR
                 </span>
                 <h2 className="cta-banner-title font-luxury">
                   Be Part of Jaipur's Silver Legacy
@@ -1971,7 +1969,7 @@ export default function App() {
                 </div>
                 <div>
                   <h3 className="f-title font-luxury">JSA Silver Show</h3>
-                  <span className="f-sub">B2B TRADE EXHIBITION • JAIPUR 2026</span>
+                  <span className="f-sub">B2B TRADE EXHIBITION • JAIPUR 2027</span>
                 </div>
               </div>
 
@@ -2043,7 +2041,7 @@ export default function App() {
 
           {/* Clean Divider & Aesthetic Bottom Row */}
           <div className="footer-bottom">
-            <p className="f-copyright">© 2026 JSA Silver Show. All rights reserved.</p>
+            <p className="f-copyright">© 2027 JSA Silver Show. All rights reserved.</p>
             <div className="f-bottom-links">
               <a href="#privacy" onClick={(e) => { e.preventDefault(); setCurrentPage('privacy'); window.scrollTo(0, 0); }}>Privacy Policy</a>
               <span>•</span>
