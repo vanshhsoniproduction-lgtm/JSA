@@ -4,6 +4,23 @@ import '../styles/JsaPortal.css';
 
 const STALL_SIZES = [9, 12, 18, 21, 28, 36, 48];
 
+const EMPTY_FORM = {
+  name: '',
+  mobile: '',
+  email: '',
+  company_name: '',
+  company_gstin: '',
+  company_email: '',
+  company_contact: '',
+  company_city: '',
+  company_state: '',
+  company_country: 'India',
+  contact_person: '',
+  coordinator_mobile: '',
+  category: 'Exhibitor',
+  stall_size: 9,
+};
+
 export default function BookingPage() {
   const [mode, setMode] = useState('new'); // 'new' | 'existing'
   const [settings, setSettings] = useState(null);
@@ -11,38 +28,30 @@ export default function BookingPage() {
   const [existingExhibitor, setExistingExhibitor] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [mockPayment, setMockPayment] = useState(null);
-  const [acceptedDeclaration, setAcceptedDeclaration] = useState(false);
-
-  const [form, setForm] = useState({
-    name: '',
-    mobile: '',
-    email: '',
-    company_name: '',
-    company_gstin: '',
-    company_email: '',
-    company_contact: '',
-    company_city: '',
-    company_state: '',
-    company_country: 'India',
-    contact_person: '',
-    coordinator_mobile: '',
-    category: 'Exhibitor',
-    stall_size: 9,
-    location_preference: 'same', // 'same' | 'relocate'
-  });
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
+  const [popup, setPopup] = useState(null); // { type: 'success' | 'error' | 'already_registered', title, message, details? }
+  const [form, setForm] = useState(EMPTY_FORM);
 
   useEffect(() => {
     apiRequest('/settings/public/')
       .then(setSettings)
-      .catch(() => { });
+      .catch(() => {});
   }, []);
 
+  const switchMode = (newMode) => {
+    setMode(newMode);
+    setForm(EMPTY_FORM);
+    setGstinSearch('');
+    setExistingExhibitor(null);
+    setAcceptedPolicies(false);
+    setError('');
+  };
+
   const calcPrice = (size) => {
-    if (!settings) return size * 5000;
-    const base = parseFloat(settings.base_price || '0');
-    const inc = parseFloat(settings.price_increment || '5000');
+    if (!settings) return 0;
+    const base = parseFloat(settings.base_price || '1');
+    const inc = parseFloat(settings.price_increment || '0.1');
     if (size <= 1) return base;
     return Number((base + size * inc).toFixed(2));
   };
@@ -52,7 +61,6 @@ export default function BookingPage() {
   const handleLookup = async (e) => {
     e.preventDefault();
     setError('');
-    setSuccess('');
     setLoading(true);
     try {
       const res = await apiRequest(`/exhibitors/lookup/?gstin=${encodeURIComponent(gstinSearch.trim())}`);
@@ -68,15 +76,22 @@ export default function BookingPage() {
         company_city: res.exhibitor.company_city || '',
         company_state: res.exhibitor.company_state || '',
         company_country: res.exhibitor.company_country || 'India',
-        contact_person: res.exhibitor.contact_person || res.exhibitor.name || '',
+        contact_person: res.exhibitor.contact_person || '',
         coordinator_mobile: res.exhibitor.coordinator_mobile || '',
         category: res.exhibitor.category || 'Exhibitor',
-        stall_size: res.exhibitor.stall_size || 9,
-        location_preference: res.exhibitor.location_preference || 'same',
+        stall_size: STALL_SIZES.includes(res.exhibitor.stall_size) ? res.exhibitor.stall_size : 9,
       });
     } catch (err) {
       setExistingExhibitor(null);
-      setError(err.message);
+      if (err.message.toLowerCase().includes('already registered')) {
+        setPopup({
+          type: 'already_registered',
+          title: 'Already Registered for 2027',
+          message: err.message,
+        });
+      } else {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -92,19 +107,43 @@ export default function BookingPage() {
       amount: payment.amount_paise,
       currency: payment.currency,
       name: 'JSA Silver Show 2027',
-      description: 'Exhibitor Booth Intent Advance',
+      description: 'Exhibitor Stall Booking',
       order_id: payment.order_id,
+      prefill: {
+        name: form.name,
+        email: form.email || form.company_email || '',
+        contact: form.mobile,
+      },
       handler: async (response) => {
         try {
           const verified = await apiRequest('/payments/verify/', {
             method: 'POST',
             body: JSON.stringify(response),
           });
-          setSuccess(`Intent & Payment confirmed! Reg No: ${verified.exhibitor.reg_no}`);
+          setPopup({
+            type: 'success',
+            title: 'Payment & Booking Confirmed!',
+            message: `Your stall booking for JSA Silver Show 2027 is confirmed.`,
+            details: `Reg No: ${verified.exhibitor.reg_no} | Stall Size: ${verified.exhibitor.stall_size} sqm | Paid: ₹${payment.amount}`,
+          });
+          setForm(EMPTY_FORM);
+          setExistingExhibitor(null);
+          setGstinSearch('');
         } catch (err) {
-          setError(err.message);
+          setPopup({
+            type: 'error',
+            title: 'Payment Verification Failed',
+            message: err.message,
+          });
         }
       },
+    });
+    rzp.on('payment.failed', (resp) => {
+      setPopup({
+        type: 'error',
+        title: 'Payment Failed',
+        message: resp.error?.description || 'Your payment could not be completed. Please try again.',
+      });
     });
     rzp.open();
   };
@@ -122,11 +161,23 @@ export default function BookingPage() {
           razorpay_signature: 'mock_signature',
         }),
       });
+      const paidAmt = mockPayment.amount;
       setMockPayment(null);
-      setExistingExhibitor(res.exhibitor);
-      setSuccess(`Payment successful! Reg No: ${res.exhibitor.reg_no} | Required Area: ${res.exhibitor.stall_size} Sq. Mtr.`);
+      setPopup({
+        type: 'success',
+        title: 'Payment & Booking Confirmed!',
+        message: 'Your stall booking for JSA Silver Show 2027 is confirmed.',
+        details: `Reg No: ${res.exhibitor.reg_no} | Stall Size: ${res.exhibitor.stall_size} sqm | Paid: ₹${paidAmt}`,
+      });
+      setForm(EMPTY_FORM);
+      setExistingExhibitor(null);
+      setGstinSearch('');
     } catch (err) {
-      setError(err.message);
+      setPopup({
+        type: 'error',
+        title: 'Payment Failed',
+        message: err.message,
+      });
     } finally {
       setLoading(false);
     }
@@ -135,371 +186,190 @@ export default function BookingPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setSuccess('');
     setLoading(true);
     try {
-      const payload = {
-        ...form,
-        contact_person: form.contact_person || form.name,
-        location_preference: mode === 'existing' ? form.location_preference : 'new',
-      };
-      const endpoint = mode === 'new' ? '/exhibitors/new-booking/' : '/exhibitors/upgrade-booking/';
-      const res = await apiRequest(endpoint, {
+      const res = await apiRequest('/exhibitors/new-booking/', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...form,
+          is_existing_2026: mode === 'existing',
+        }),
       });
       if (res.payment_required && res.payment) {
         launchRazorpayOrMock(res.payment);
       } else {
-        setSuccess(`Exhibitor Intent submitted! Reg No: ${res.exhibitor.reg_no}`);
+        setPopup({
+          type: 'success',
+          title: 'Booking Confirmed!',
+          message: 'Your stall booking for JSA Silver Show 2027 is confirmed.',
+          details: `Reg No: ${res.exhibitor.reg_no} | Stall Size: ${res.exhibitor.stall_size} sqm`,
+        });
       }
     } catch (err) {
-      setError(err.message);
+      if (err.message.toLowerCase().includes('already registered')) {
+        setPopup({
+          type: 'already_registered',
+          title: 'Already Registered for 2027',
+          message: err.message,
+        });
+      } else {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const currentSize = existingExhibitor ? Number(existingExhibitor.stall_size || 0) : 0;
-  const payableAmount =
-    mode === 'new'
-      ? calcPrice(Number(form.stall_size))
-      : Math.max(0, Number((calcPrice(Number(form.stall_size)) - calcPrice(currentSize)).toFixed(2)));
+  const payableAmount = calcPrice(Number(form.stall_size));
 
   return (
-    <div className="intent-page-bg">
-      <div className="intent-container">
-        {/* Top Back Navigation */}
-        <div className="intent-topbar">
-          <a href="/" className="intent-back-link">
-            ← Back to Home
-          </a>
-          <span className="intent-venue-tag">BM Birla Auditorium, Jaipur</span>
+    <div className="jsa-portal-wrap jsa-standalone">
+      <div className="jsa-standalone-header">
+        <div>
+          <span className="jsa-standalone-kicker">JSA SILVER SHOW 2027</span>
+          <h2 style={{ margin: '4px 0 0' }}>Exhibitor Stall Booking</h2>
         </div>
-
-        {/* Main Form Sheet */}
-        <div className="intent-sheet">
-          {/* Header with Association Logo */}
-          <div className="intent-header">
-            <img
-              src="/Association_Logo.png"
-              alt="Jaipur Silver Association Logo"
-              className="intent-logo"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-            <div className="intent-header-text">
-              <div className="intent-kicker">JSA SILVERSHOW 2027</div>
-              <h1 className="intent-title">EXHIBITOR INTENT FORM</h1>
-              <div className="intent-dates-pill">
-                Show Dates: <strong>13th, 14th & 15th November 2027</strong>
-              </div>
-            </div>
-          </div>
-          {/* Welcome Message & Advance Booking Rate Strip */}
-          <div className="intent-intro-box">
-            <p className="intent-salutation">Dear Exhibitor,</p>
-            <p className="intent-welcome-text">
-              Thank you for being a part of <strong>JSA Silver Show</strong>. We invite all our exhibitors to submit their booking intent for the upcoming <strong>JSA Silver Show 2027</strong>.
-            </p>
-
-            <div className="intent-rate-banner">
-              <div className="rate-left">
-                <span className="rate-label">FOR ADVANCE BOOKING</span>
-                <div className="rate-price">
-                  ₹5,000/- <span>Per Sq. Mtr.</span>
-                </div>
-              </div>
-              <div className="rate-right">
-                <span className="rate-label">REQUIRED BOOTH AREA</span>
-                <div className="rate-area-preview">
-                  {form.stall_size} <span>Sq. Mtr.</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="intent-note-alert">
-              <strong>PLEASE NOTE:</strong> Booth location and final allotment are subject to availability and the organiser's allotment process.
-            </div>
-          </div>
-
-          {/* Exhibitor Type Switcher */}
-          <div className="intent-mode-bar">
-            <button
-              type="button"
-              className={`intent-mode-btn ${mode === 'new' ? 'active' : ''}`}
-              onClick={() => {
-                setMode('new');
-                setExistingExhibitor(null);
-                setError('');
-                setSuccess('');
-              }}
-            >
-              <span className="mode-title">New Exhibitor</span>
-              <span className="mode-sub">First-time booth intent</span>
-            </button>
-            <button
-              type="button"
-              className={`intent-mode-btn ${mode === 'existing' ? 'active' : ''}`}
-              onClick={() => {
-                setMode('existing');
-                setError('');
-                setSuccess('');
-              }}
-            >
-              <span className="mode-title">Existing Exhibitor</span>
-              <span className="mode-sub">Verify via GSTIN (Retain / Relocate / Upgrade)</span>
-            </button>
-          </div>
-
-          {error && <div className="jsa-alert jsa-alert-error">{error}</div>}
-          {success && <div className="jsa-alert jsa-alert-success">{success}</div>}
-
-          {/* GSTIN Lookup for Existing Exhibitor */}
-          {mode === 'existing' && (
-            <form onSubmit={handleLookup} className="intent-lookup-box">
-              <label className="lookup-label">Verify Existing Exhibitor GST Number</label>
-              <div className="lookup-row">
-                <input
-                  type="text"
-                  placeholder="Enter 15-digit GSTIN (e.g. 08DCMPG0017G1ZX)"
-                  value={gstinSearch}
-                  onChange={(e) => setGstinSearch(e.target.value.toUpperCase())}
-                  required
-                />
-                <button type="submit" className="intent-btn-primary" disabled={loading}>
-                  {loading ? 'Verifying...' : 'Verify GSTIN'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Main Intent Form */}
-          {(mode === 'new' || existingExhibitor) && (
-            <form onSubmit={handleSubmit} className="intent-form-body">
-              {/* SECTION 1: EXHIBITOR DETAILS */}
-              <div className="intent-section">
-                <div className="intent-section-head">
-                  <span className="sec-num">1</span>
-                  <h2>EXHIBITOR DETAILS</h2>
-                </div>
-
-                <div className="intent-grid-2">
-                  <div className="intent-field full-span">
-                    <label>Company / Firm Name *</label>
-                    <input
-                      type="text"
-                      placeholder="Enter registered firm or company name"
-                      value={form.company_name}
-                      onChange={(e) => handleField('company_name', e.target.value)}
-                      disabled={mode === 'existing'}
-                      required
-                    />
-                  </div>
-
-                  <div className="intent-field">
-                    <label>Owner / Contact Person *</label>
-                    <input
-                      type="text"
-                      placeholder="Full name"
-                      value={form.name}
-                      onChange={(e) => {
-                        handleField('name', e.target.value);
-                        handleField('contact_person', e.target.value);
-                      }}
-                      required
-                    />
-                  </div>
-
-                  <div className="intent-field">
-                    <label>Mobile Number *</label>
-                    <input
-                      type="tel"
-                      placeholder="+91 XXXXX XXXXX"
-                      value={form.mobile}
-                      onChange={(e) => handleField('mobile', e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="intent-field">
-                    <label>Email ID *</label>
-                    <input
-                      type="email"
-                      placeholder="name@company.com"
-                      value={form.email}
-                      onChange={(e) => handleField('email', e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="intent-field">
-                    <label>GST Number *</label>
-                    <input
-                      type="text"
-                      placeholder="15-digit GSTIN"
-                      value={form.company_gstin}
-                      onChange={(e) => handleField('company_gstin', e.target.value.toUpperCase())}
-                      disabled={mode === 'existing'}
-                      required
-                    />
-                  </div>
-
-                  <div className="intent-field">
-                    <label>City *</label>
-                    <input
-                      type="text"
-                      placeholder="City"
-                      value={form.company_city}
-                      onChange={(e) => handleField('company_city', e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="intent-field">
-                    <label>State *</label>
-                    <input
-                      type="text"
-                      placeholder="State"
-                      value={form.company_state}
-                      onChange={(e) => handleField('company_state', e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* SECTION 2: BOOTH REQUIREMENT */}
-              <div className="intent-section">
-                <div className="intent-section-head">
-                  <span className="sec-num">2</span>
-                  <h2>BOOTH REQUIREMENT</h2>
-                </div>
-
-                <div className={`intent-grid-${mode === 'existing' ? '2' : '1'}`}>
-                  {mode === 'existing' && (
-                    <div className="intent-field">
-                      <label>Current Booth Size</label>
-                      <div className="readonly-size-box">
-                        <strong>{currentSize}</strong> <span>Sq. Mtr.</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="intent-field">
-                    <label>
-                      Required Booth Size for 2027 (Sq. Mtr.) *
-                      {mode === 'existing' ? ' — Select same or upgraded area' : ''}
-                    </label>
-                    <select
-                      value={form.stall_size}
-                      onChange={(e) => handleField('stall_size', Number(e.target.value))}
-                      required
-                    >
-                      {STALL_SIZES.filter((s) => (mode === 'existing' ? s >= currentSize : true)).map((s) => (
-                        <option key={s} value={s}>
-                          {s} Sq. Mtr. (₹{calcPrice(s).toLocaleString('en-IN')})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* SECTION 3: BOOTH LOCATION PREFERENCE (ONLY FOR EXISTING VERIFIED EXHIBITOR) */}
-              {mode === 'existing' && existingExhibitor && (
-                <div className="intent-section">
-                  <div className="intent-section-head">
-                    <span className="sec-num">3</span>
-                    <h2>BOOTH LOCATION PREFERENCE</h2>
-                  </div>
-
-                  <div className="location-pref-grid">
-                    <label
-                      className={`pref-option-card ${form.location_preference === 'same' ? 'selected' : ''}`}
-                    >
-                      <input
-                        type="radio"
-                        name="location_preference"
-                        value="same"
-                        checked={form.location_preference === 'same'}
-                        onChange={() => handleField('location_preference', 'same')}
-                      />
-                      <div className="pref-radio-custom" />
-                      <div className="pref-text">
-                        <strong>Option 1: Same Location</strong>
-                        <span>I wish to continue with my existing booth location.</span>
-                      </div>
-                    </label>
-
-                    <label
-                      className={`pref-option-card ${form.location_preference === 'relocate' ? 'selected' : ''}`}
-                    >
-                      <input
-                        type="radio"
-                        name="location_preference"
-                        value="relocate"
-                        checked={form.location_preference === 'relocate'}
-                        onChange={() => handleField('location_preference', 'relocate')}
-                      />
-                      <div className="pref-radio-custom" />
-                      <div className="pref-text">
-                        <strong>Option 2: Relocation</strong>
-                        <span>I wish to relocate my booth to another location.</span>
-                      </div>
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              {/* SECTION 4: DECLARATION */}
-              <div className="intent-section">
-                <div className="intent-section-head">
-                  <span className="sec-num">{mode === 'existing' ? '4' : '3'}</span>
-                  <h2>DECLARATION</h2>
-                </div>
-
-                <label className="intent-declaration-box">
-                  <input
-                    type="checkbox"
-                    checked={acceptedDeclaration}
-                    onChange={(e) => setAcceptedDeclaration(e.target.checked)}
-                    required
-                  />
-                  <span>
-                    I hereby express my intent to participate in <strong>JSA Silver Show 2027</strong> and understand that booth allotment and location preferences will be subject to availability and the final allotment process.
-                  </span>
-                </label>
-              </div>
-
-              {/* Submit Footer */}
-              <div className="intent-submit-bar">
-                <div className="payable-summary">
-                  <span className="pay-label">
-                    {mode === 'existing' ? 'Differential Advance Payable' : 'Advance Booking Amount'}
-                  </span>
-                  <div className="pay-amount">₹{payableAmount.toLocaleString('en-IN')}/-</div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="intent-btn-submit"
-                  disabled={loading || !acceptedDeclaration}
-                >
-                  {loading
-                    ? 'Submitting Intent...'
-                    : payableAmount > 0 && settings?.payment_enabled
-                      ? `Pay ₹${payableAmount.toLocaleString('en-IN')} & Submit Intent`
-                      : 'Submit Exhibitor Intent'}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+        <a href="/" className="jsa-btn jsa-btn-secondary" style={{ textDecoration: 'none' }}>
+          ← Back to Home
+        </a>
       </div>
 
-      {/* Mock Payment Modal */}
+      <div className="jsa-card">
+        <div className="jsa-tabs">
+          <button
+            type="button"
+            className={`jsa-tab-btn ${mode === 'new' ? 'active' : ''}`}
+            onClick={() => switchMode('new')}
+          >
+            New Booking
+          </button>
+          <button
+            type="button"
+            className={`jsa-tab-btn ${mode === 'existing' ? 'active' : ''}`}
+            onClick={() => switchMode('existing')}
+          >
+            Existing User (2026 Exhibitor)
+          </button>
+        </div>
+
+        {error && <div className="jsa-alert jsa-alert-error">{error}</div>}
+
+        {mode === 'existing' && (
+          <form onSubmit={handleLookup} style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              placeholder="Enter 2026 Company GSTIN (e.g. 08DCMPG0017G1ZX)"
+              value={gstinSearch}
+              onChange={(e) => setGstinSearch(e.target.value.toUpperCase())}
+              required
+              style={{ flex: 1, minWidth: 240, padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+            />
+            <button type="submit" className="jsa-btn" disabled={loading}>
+              {loading ? 'Searching...' : 'Fetch 2026 Details'}
+            </button>
+          </form>
+        )}
+
+        {(mode === 'new' || existingExhibitor) && (
+          <form onSubmit={handleSubmit}>
+            <div className="jsa-grid">
+              <div className="jsa-field">
+                <label>Company GSTIN *</label>
+                <input
+                  value={form.company_gstin}
+                  onChange={(e) => handleField('company_gstin', e.target.value.toUpperCase())}
+                  disabled={mode === 'existing'}
+                  required
+                />
+              </div>
+              <div className="jsa-field">
+                <label>Company Name *</label>
+                <input
+                  value={form.company_name}
+                  onChange={(e) => handleField('company_name', e.target.value)}
+                  required
+                />
+              </div>
+              <div className="jsa-field">
+                <label>Applicant Name *</label>
+                <input value={form.name} onChange={(e) => handleField('name', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>Mobile *</label>
+                <input value={form.mobile} onChange={(e) => handleField('mobile', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>Email</label>
+                <input type="email" value={form.email} onChange={(e) => handleField('email', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Contact Person</label>
+                <input value={form.contact_person} onChange={(e) => handleField('contact_person', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Coordinator Mobile</label>
+                <input value={form.coordinator_mobile} onChange={(e) => handleField('coordinator_mobile', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Company Contact</label>
+                <input value={form.company_contact} onChange={(e) => handleField('company_contact', e.target.value)} />
+              </div>
+              <div className="jsa-field">
+                <label>Company City *</label>
+                <input value={form.company_city} onChange={(e) => handleField('company_city', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>Company State *</label>
+                <input value={form.company_state} onChange={(e) => handleField('company_state', e.target.value)} required />
+              </div>
+              <div className="jsa-field">
+                <label>Stall Size (sqm) *</label>
+                <select
+                  value={form.stall_size}
+                  onChange={(e) => handleField('stall_size', Number(e.target.value))}
+                >
+                  {STALL_SIZES.map((s) => (
+                    <option key={s} value={s}>
+                      {s} sqm (₹{calcPrice(s)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 20 }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: '0.9rem', color: '#334155', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={acceptedPolicies}
+                  onChange={(e) => setAcceptedPolicies(e.target.checked)}
+                  required
+                  style={{ marginTop: 3 }}
+                />
+                <span>
+                  I agree to the <strong>Terms & Conditions</strong>, <strong>Privacy Policy</strong>,{' '}
+                  <strong>Refund & Cancellation Policy</strong> (all payments are non-refundable), and{' '}
+                  <strong>Shipping & Delivery Policy</strong>.
+                </span>
+              </label>
+            </div>
+
+            <div style={{ marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
+                Payable Amount: ₹{payableAmount}
+              </div>
+              <button type="submit" className="jsa-btn" disabled={loading || !acceptedPolicies}>
+                {loading
+                  ? 'Processing...'
+                  : payableAmount > 0 && settings?.payment_enabled
+                  ? `Pay ₹${payableAmount} & Confirm`
+                  : 'Save & Confirm'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+
       {mockPayment && (
         <div className="jsa-modal-backdrop">
           <div className="jsa-modal">
@@ -515,6 +385,32 @@ export default function BookingPage() {
               </button>
               <button type="button" className="jsa-btn" onClick={handleCompleteMockPayment} disabled={loading}>
                 {loading ? 'Verifying...' : 'Simulate Payment Success'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {popup && (
+        <div className="jsa-modal-backdrop">
+          <div className="jsa-modal">
+            <h3 style={{ marginTop: 0, color: popup.type === 'error' ? '#b91c1c' : '#0f172a' }}>
+              {popup.title}
+            </h3>
+            <p style={{ color: '#475569', lineHeight: 1.5 }}>{popup.message}</p>
+            {popup.details && (
+              <div className="jsa-alert jsa-alert-success" style={{ marginTop: 12 }}>
+                {popup.details}
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
+              {popup.type === 'already_registered' && (
+                <a href="/allotment" className="jsa-btn" style={{ textDecoration: 'none' }}>
+                  Check Allotment
+                </a>
+              )}
+              <button type="button" className="jsa-btn jsa-btn-secondary" onClick={() => setPopup(null)}>
+                Close
               </button>
             </div>
           </div>

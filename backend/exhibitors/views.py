@@ -1,12 +1,16 @@
 from decimal import Decimal
+import csv
 import hmac
 import hashlib
 import json
 import uuid
+from pathlib import Path
+import openpyxl
 import razorpay
 
 from django.conf import settings
 from django.core.signing import TimestampSigner, BadSignature, SignatureExpired
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -17,6 +21,58 @@ from .serializers import ExhibitorSerializer, SiteSettingsSerializer
 
 
 signer = TimestampSigner()
+EXCEL_2026_PATH = Path(settings.BASE_DIR) / 'data' / 'exhibitors.xlsx'
+
+
+def _clean_str(val):
+    if val is None:
+        return ''
+    s = str(val).strip()
+    return '' if s == '—' else s
+
+
+def _clean_int(val, default=9):
+    if val is None or str(val).strip() in ('', '—'):
+        return default
+    try:
+        return int(float(val))
+    except (ValueError, TypeError):
+        return default
+
+
+def load_2026_excel_map():
+    """Load 2026 exhibitors from Excel keyed by uppercase GSTIN."""
+    if not EXCEL_2026_PATH.exists():
+        return {}
+    wb = openpyxl.load_workbook(EXCEL_2026_PATH, read_only=True)
+    ws = wb.active
+    rows = list(ws.iter_rows(values_only=True))
+    result = {}
+    for row in rows[1:]:
+        if not any(row):
+            continue
+        gstin = _clean_str(row[12]).upper()
+        if not gstin:
+            continue
+        result[gstin] = {
+            'reg_no_2026': _clean_str(row[1]),
+            'name': _clean_str(row[2]),
+            'mobile': _clean_str(row[3]),
+            'email': _clean_str(row[4]),
+            'company_name': _clean_str(row[5]),
+            'stall_size': _clean_int(row[6], 9),
+            'stall_no_2026': _clean_str(row[7]),
+            'category': _clean_str(row[9]) or 'Exhibitor',
+            'company_email': _clean_str(row[10]),
+            'company_contact': _clean_str(row[11]),
+            'company_gstin': gstin,
+            'company_city': _clean_str(row[13]),
+            'company_state': _clean_str(row[14]),
+            'company_country': _clean_str(row[15]) or 'India',
+            'coordinator_mobile': _clean_str(row[16]),
+            'contact_person': _clean_str(row[17]),
+        }
+    return result
 
 
 def verify_admin_token(request):
@@ -35,7 +91,8 @@ def create_payment_order(exhibitor, amount: Decimal, purpose: str, target_stall_
     site_settings = SiteSettings.get_solo()
     amount_paise = int(amount * 100)
 
-    if site_settings.mock_payment_mode or (not settings.RAZORPAY_KEY_ID.startswith('rzp_live_') and 'placeholder' in settings.RAZORPAY_KEY_ID):
+    is_placeholder = (not settings.RAZORPAY_KEY_ID) or ('placeholder' in settings.RAZORPAY_KEY_ID)
+    if site_settings.mock_payment_mode or is_placeholder:
         order_id = f"order_mock_{uuid.uuid4().hex[:14]}"
         tx = PaymentTransaction.objects.create(
             exhibitor=exhibitor,
@@ -100,11 +157,20 @@ def lookup_exhibitor(request):
     gstin = (request.query_params.get('gstin') or '').strip().upper()
     if not gstin:
         return Response({'error': 'GSTIN is required.'}, status=status.HTTP_400_BAD_REQUEST)
-    try:
-        exhibitor = Exhibitor.objects.get(company_gstin=gstin)
-    except Exhibitor.DoesNotExist:
-        return Response({'error': 'No exhibitor found with this GSTIN.'}, status=status.HTTP_404_NOT_FOUND)
-    return Response({'exhibitor': ExhibitorSerializer(exhibitor).data})
+
+    # 1. Check 2027 DB first
+    if Exhibitor.objects.filter(company_gstin=gstin).exists():
+        return Response({
+            'already_registered': True,
+            'error': 'You are already registered for JSA Silver Show 2027! Please check your allotment status.',
+        }, status=status.HTTP_409_CONFLICT)
+
+    # 2. Look up in 2026 Excel
+    excel_map = load_2026_excel_map()
+    if gstin not in excel_map:
+        return Response({'error': 'No 2026 record found for this GSTIN. Please use New Booking.'}, status=status.HTTP_404_NOT_FOUND)
+
+    return Response({'exhibitor': excel_map[gstin], 'already_registered': False})
 
 
 @api_view(['POST'])
@@ -113,8 +179,12 @@ def new_booking(request):
     gstin = (data.get('company_gstin') or '').strip().upper()
     if not gstin:
         return Response({'error': 'Company GSTIN is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
     if Exhibitor.objects.filter(company_gstin=gstin).exists():
-        return Response({'error': 'An exhibitor with this GSTIN already exists. Please use Existing Exhibitor verification.'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({
+            'already_registered': True,
+            'error': 'You are already registered for JSA Silver Show 2027! Please check your allotment status.',
+        }, status=status.HTTP_409_CONFLICT)
 
     try:
         stall_size = int(data.get('stall_size', 9))
@@ -125,6 +195,7 @@ def new_booking(request):
 
     site_settings = SiteSettings.get_solo()
     amount = site_settings.calculate_stall_price(stall_size)
+    is_from_2026 = bool(data.get('is_existing_2026', False))
 
     serializer = ExhibitorSerializer(data={
         'name': data.get('name', ''),
@@ -140,9 +211,9 @@ def new_booking(request):
         'company_state': data.get('company_state', ''),
         'company_country': data.get('company_country', 'India'),
         'coordinator_mobile': data.get('coordinator_mobile', ''),
-        'contact_person': data.get('contact_person', '') or data.get('name', ''),
-        'location_preference': 'new',
+        'contact_person': data.get('contact_person', ''),
         'status': 'pending',
+        'is_existing_imported': is_from_2026,
         'payment_status': 'unpaid' if site_settings.payment_enabled else 'paid',
     })
     if not serializer.is_valid():
@@ -156,82 +227,22 @@ def new_booking(request):
             'payment_required': False,
         }, status=status.HTTP_201_CREATED)
 
-    payment_data = create_payment_order(exhibitor, amount, 'new_booking', stall_size)
+    try:
+        payment_data = create_payment_order(
+            exhibitor,
+            amount,
+            'existing_2026_booking' if is_from_2026 else 'new_booking',
+            stall_size,
+        )
+    except Exception as exc:
+        exhibitor.delete()
+        return Response({'error': f'Payment gateway error: {str(exc)}'}, status=status.HTTP_502_BAD_GATEWAY)
+
     return Response({
         'exhibitor': ExhibitorSerializer(exhibitor).data,
         'payment_required': True,
         'payment': payment_data,
     }, status=status.HTTP_201_CREATED)
-
-
-@api_view(['POST'])
-def upgrade_booking(request):
-    data = request.data
-    gstin = (data.get('company_gstin') or '').strip().upper()
-    if not gstin:
-        return Response({'error': 'Company GSTIN is required.'}, status=status.HTTP_400_BAD_REQUEST)
-    try:
-        exhibitor = Exhibitor.objects.get(company_gstin=gstin)
-    except Exhibitor.DoesNotExist:
-        return Response({'error': 'Exhibitor not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-    try:
-        new_stall_size = int(data.get('stall_size', exhibitor.stall_size))
-    except (ValueError, TypeError):
-        return Response({'error': 'Invalid stall size.'}, status=status.HTTP_400_BAD_REQUEST)
-
-    if new_stall_size < exhibitor.stall_size:
-        return Response(
-            {'error': f'Stall size can only be increased, not decreased (current: {exhibitor.stall_size}).'},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
-    loc_pref = (data.get('location_preference') or 'same').strip().lower()
-    if loc_pref not in ('same', 'relocate'):
-        return Response(
-            {'error': 'Invalid booth location preference. Choose Same Location or Relocation.'},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
-    editable_fields = [
-        'name', 'mobile', 'email', 'company_email', 'company_contact',
-        'company_city', 'company_state', 'company_country',
-        'coordinator_mobile', 'contact_person', 'category',
-    ]
-    for field in editable_fields:
-        if field in data and data[field] is not None:
-            setattr(exhibitor, field, data[field])
-
-    exhibitor.location_preference = loc_pref
-
-    site_settings = SiteSettings.get_solo()
-    old_stall_size = exhibitor.stall_size
-    exhibitor.save()
-
-    if new_stall_size == old_stall_size or not site_settings.payment_enabled:
-        if new_stall_size > old_stall_size:
-            exhibitor.stall_size = new_stall_size
-            exhibitor.save()
-        return Response({
-            'exhibitor': ExhibitorSerializer(exhibitor).data,
-            'payment_required': False,
-        })
-
-    diff_amount = site_settings.calculate_stall_price(new_stall_size) - site_settings.calculate_stall_price(old_stall_size)
-    if diff_amount <= Decimal('0.00'):
-        exhibitor.stall_size = new_stall_size
-        exhibitor.save()
-        return Response({
-            'exhibitor': ExhibitorSerializer(exhibitor).data,
-            'payment_required': False,
-        })
-
-    payment_data = create_payment_order(exhibitor, diff_amount, 'stall_upgrade', new_stall_size)
-    return Response({
-        'exhibitor': ExhibitorSerializer(exhibitor).data,
-        'payment_required': True,
-        'payment': payment_data,
-    })
 
 
 @api_view(['POST'])
@@ -326,7 +337,7 @@ def check_allotment(request):
     try:
         exhibitor = Exhibitor.objects.get(company_gstin=gstin)
     except Exhibitor.DoesNotExist:
-        return Response({'error': 'No exhibitor found with this GSTIN.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'error': 'No 2027 booking found for this GSTIN.'}, status=status.HTTP_404_NOT_FOUND)
 
     return Response({
         'allotment_active': True,
@@ -336,8 +347,8 @@ def check_allotment(request):
 
 @api_view(['POST'])
 def admin_login(request):
-    username = request.data.get('username', '')
-    password = request.data.get('password', '')
+    username = (request.data.get('username') or '').strip()
+    password = (request.data.get('password') or '').strip()
     if username == settings.ADMIN_USERNAME and password == settings.ADMIN_PASSWORD:
         token = signer.sign(username)
         return Response({'token': token, 'username': username})
@@ -350,6 +361,89 @@ def admin_exhibitors(request):
         return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
     qs = Exhibitor.objects.all().order_by('-updated_at')
     return Response({'exhibitors': ExhibitorSerializer(qs, many=True).data})
+
+
+@api_view(['GET'])
+def admin_export_csv(request):
+    if not verify_admin_token(request):
+        return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
+
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="jsa_2027_exhibitors.csv"'
+    writer = csv.writer(response)
+    writer.writerow([
+        'Reg No', 'Company Name', 'GSTIN', 'Name', 'Mobile', 'Email',
+        'Stall Size', 'Stall No', 'Section', 'Location', 'Payment Status', 'Amount Paid', 'Status'
+    ])
+    for ex in Exhibitor.objects.all().order_by('-created_at'):
+        writer.writerow([
+            ex.reg_no, ex.company_name, ex.company_gstin, ex.name, ex.mobile, ex.email,
+            ex.stall_size, ex.stall_no, ex.section, ex.location, ex.payment_status, ex.amount_paid, ex.status
+        ])
+    return response
+
+
+@api_view(['GET'])
+def admin_compare_2026(request):
+    if not verify_admin_token(request):
+        return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
+
+    excel_map = load_2026_excel_map()
+    db_exhibitors = {ex.company_gstin.upper(): ex for ex in Exhibitor.objects.all()}
+
+    returned = []
+    not_returned = []
+    brand_new = []
+
+    for gstin, old in excel_map.items():
+        if gstin in db_exhibitors:
+            new = db_exhibitors[gstin]
+            mismatches = []
+            if old['company_name'].lower() != new.company_name.lower():
+                mismatches.append('Company Name')
+            if old['name'].lower() != new.name.lower():
+                mismatches.append('Applicant Name')
+            if old['mobile'] != new.mobile:
+                mismatches.append('Mobile')
+            returned.append({
+                'gstin': gstin,
+                'company_2026': old['company_name'],
+                'company_2027': new.company_name,
+                'stall_size_2026': old['stall_size'],
+                'stall_size_2027': new.stall_size,
+                'reg_no_2027': new.reg_no,
+                'payment_status': new.payment_status,
+                'mismatches': mismatches,
+                'booked_via': 'Existing' if new.is_existing_imported else 'New Form (Mismatch/Re-entry)',
+            })
+        else:
+            not_returned.append({
+                'gstin': gstin,
+                'company_2026': old['company_name'],
+                'name_2026': old['name'],
+                'mobile_2026': old['mobile'],
+                'stall_size_2026': old['stall_size'],
+                'stall_no_2026': old['stall_no_2026'],
+            })
+
+    for gstin, new in db_exhibitors.items():
+        if gstin not in excel_map:
+            brand_new.append({
+                'gstin': gstin,
+                'company_2027': new.company_name,
+                'name_2027': new.name,
+                'stall_size_2027': new.stall_size,
+                'reg_no_2027': new.reg_no,
+                'payment_status': new.payment_status,
+            })
+
+    return Response({
+        'returned': returned,
+        'not_returned': not_returned,
+        'brand_new': brand_new,
+        'total_2026': len(excel_map),
+        'total_2027': len(db_exhibitors),
+    })
 
 
 @api_view(['POST'])
