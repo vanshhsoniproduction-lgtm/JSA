@@ -323,13 +323,38 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState(() => {
+  const getPageFromPath = () => {
     const p = window.location.pathname.toLowerCase();
     if (p.startsWith('/admin')) return 'admin';
     if (p.includes('/forms/exibhiter') || p.includes('/forms/exhibitor')) return 'book-stall';
     if (p.startsWith('/allotment')) return 'check-allotment';
+    if (p.startsWith('/contact')) return 'contact';
+    if (p.startsWith('/sponsorship')) return 'sponsorship';
     return 'home';
-  });
+  };
+
+  const [currentPage, setCurrentPage] = useState(getPageFromPath);
+
+  const navigate = (page) => {
+    const pathMap = {
+      home: '/',
+      'book-stall': '/forms/exibhiter',
+      'check-allotment': '/allotment',
+      admin: '/admin',
+    };
+    const targetPath = pathMap[page] || `/${page}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setCurrentPage(page);
+    window.scrollTo(0, 0);
+  };
+
+  useEffect(() => {
+    const onPopState = () => setCurrentPage(getPageFromPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [galleryFilter, setGalleryFilter] = useState('all');
@@ -503,7 +528,7 @@ export default function App() {
                   key={item.id}
                   ref={(el) => { navBtnRefs.current[item.id] = el; }}
                   className={`island-link ${currentPage === item.id ? 'active' : ''}`}
-                  onClick={() => setCurrentPage(item.id)}
+                  onClick={() => navigate(item.id)}
                 >
                   {item.label}
                 </button>
@@ -531,7 +556,7 @@ export default function App() {
                     key={item.id}
                     onClick={() => { 
                       setMobileMenuOpen(false); 
-                      setCurrentPage(item.id); 
+                      navigate(item.id); 
                     }} 
                     className={`drawer-link-btn ${currentPage === item.id ? 'active' : ''}`}
                   >
@@ -602,7 +627,7 @@ export default function App() {
                   </button>
 
                   <button 
-                    onClick={() => { setCurrentPage('book-stall'); window.scrollTo(0, 0); }} 
+                    onClick={() => navigate('book-stall')} 
                     className="btn-hero-secondary"
                   >
                     <span>EXHIBITOR INTENT</span>
