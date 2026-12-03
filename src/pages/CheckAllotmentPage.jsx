@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { apiRequest } from '../services/api';
 import '../styles/JsaPortal.css';
 
-export default function CheckAllotmentPage() {
+export default function CheckAllotmentPage({ onNavigate }) {
   const [gstin, setGstin] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -24,49 +24,75 @@ export default function CheckAllotmentPage() {
   };
 
   return (
-    <div className="jsa-portal-wrap jsa-standalone">
-      <div className="jsa-standalone-header" style={{ maxWidth: 680, margin: '0 auto 20px' }}>
-        <div>
-          <span className="jsa-standalone-kicker">JSA SILVER SHOW 2027</span>
-          <h2 style={{ margin: '4px 0 0' }}>Check Stall Allotment</h2>
+    <div className="intent-page-bg">
+      <div className="intent-container" style={{ maxWidth: 680 }}>
+        <div className="intent-topbar">
+          <a
+            href="/"
+            className="intent-back-link"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('home');
+              }
+            }}
+          >
+            ← Back to Home
+          </a>
+          <span className="intent-venue-tag">JSA Silver Show 2027</span>
         </div>
-        <a href="/" className="jsa-btn jsa-btn-secondary" style={{ textDecoration: 'none' }}>
-          ← Back to Home
-        </a>
-      </div>
-      <div className="jsa-card" style={{ maxWidth: 680, margin: '0 auto' }}>
-        <p style={{ color: '#64748b' }}>Enter your Company GSTIN to view your allotted stall number and details.</p>
 
-        <form onSubmit={handleCheck} style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            placeholder="Enter Company GSTIN"
-            value={gstin}
-            onChange={(e) => setGstin(e.target.value.toUpperCase())}
-            required
-            style={{ flex: 1, minWidth: 220, padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
-          />
-          <button type="submit" className="jsa-btn" disabled={loading}>
-            {loading ? 'Checking...' : 'Check Allotment'}
-          </button>
-        </form>
+        <div className="intent-sheet">
+          <span className="intent-kicker">EXHIBITOR ALLOTMENT STATUS</span>
+          <h2 style={{ margin: '4px 0 8px', color: '#0f172a' }}>Check Your 2027 Stall Allotment</h2>
+          <p style={{ color: '#64748b', marginTop: 0 }}>
+            Enter your Company GSTIN to check your 2027 registration and allotted stall number.
+          </p>
 
-        {error && <div className="jsa-alert jsa-alert-error">{error}</div>}
+          <form onSubmit={handleCheck} className="lookup-row" style={{ marginBottom: 20 }}>
+            <input
+              type="text"
+              placeholder="Enter Company GSTIN"
+              value={gstin}
+              onChange={(e) => setGstin(e.target.value.toUpperCase())}
+              required
+            />
+            <button type="submit" className="intent-btn-primary" disabled={loading}>
+              {loading ? 'Checking...' : 'Check Allotment'}
+            </button>
+          </form>
 
-        {result && !result.allotment_active && (
-          <div className="jsa-alert jsa-alert-info">{result.message}</div>
-        )}
+          {error && <div className="jsa-alert jsa-alert-error">{error}</div>}
 
-        {result && result.allotment_active && result.exhibitor && (
-          <div className="jsa-alert jsa-alert-success">
-            <h3 style={{ margin: '0 0 8px' }}>{result.exhibitor.company_name}</h3>
-            <div>Reg No: <strong>{result.exhibitor.reg_no}</strong></div>
-            <div>Stall Size: <strong>{result.exhibitor.stall_size} sqm</strong></div>
-            <div>Stall No: <strong>{result.exhibitor.stall_no || 'Pending Allotment'}</strong></div>
-            <div>Section / Location: <strong>{result.exhibitor.section || '—'} / {result.exhibitor.location || '—'}</strong></div>
-            <div>Status: <strong>{result.exhibitor.status}</strong></div>
-          </div>
-        )}
+          {result && !result.allotment_active && (
+            <div className="jsa-alert jsa-alert-info">{result.message}</div>
+          )}
+
+          {result && result.allotment_active && result.exhibitor && (
+            <div className="jsa-alert jsa-alert-success" style={{ lineHeight: 1.7 }}>
+              <h3 style={{ margin: '0 0 8px' }}>{result.exhibitor.company_name}</h3>
+              <div>
+                Registration No: <strong>{result.exhibitor.reg_no}</strong>
+              </div>
+              <div>
+                Stall Size: <strong>{result.exhibitor.stall_size} sqm</strong>
+              </div>
+              <div>
+                Allotted Stall No:{' '}
+                <strong>{result.exhibitor.stall_no || 'Pending Assignment'}</strong>
+              </div>
+              <div>
+                Hall / Location:{' '}
+                <strong>
+                  {result.exhibitor.section || '—'} / {result.exhibitor.location || '—'}
+                </strong>
+              </div>
+              <div>
+                Payment Status: <strong>{result.exhibitor.payment_status.toUpperCase()}</strong>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

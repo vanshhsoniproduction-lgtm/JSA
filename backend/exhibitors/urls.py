@@ -10,7 +10,7 @@ urlpatterns = [
     path('allotment/check/', views.check_allotment),
     path('admin/login/', views.admin_login),
     path('admin/exhibitors/', views.admin_exhibitors),
-    path('admin/exhibitors/export/', views.admin_export_csv),
+    path('admin/exhibitors/export/', views.admin_export_excel),
     path('admin/exhibitors/compare-2026/', views.admin_compare_2026),
     path('admin/exhibitors/<int:pk>/allot/', views.admin_allot_stall),
     path('admin/settings/', views.admin_settings),

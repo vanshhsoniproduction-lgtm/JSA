@@ -413,8 +413,8 @@ export default function App() {
   const FORM_URL = 'https://www.forms.jsasilvershow.com/';
 
   const goToForm = () => {
-    window.location.href = FORM_URL;
-  };
+      navigate('book-stall');
+    };
 
   useEffect(() => {
     // Scroll to top whenever page changes
@@ -478,9 +478,9 @@ export default function App() {
     setMobileMenuOpen(false);
   }, [currentPage]);
 
-  if (currentPage === 'book-stall') return <BookingPage />;
-  if (currentPage === 'check-allotment') return <CheckAllotmentPage />;
-  if (currentPage === 'admin') return <AdminPanel />;
+  if (currentPage === 'book-stall') return <BookingPage onNavigate={navigate} />;
+  if (currentPage === 'check-allotment') return <CheckAllotmentPage onNavigate={navigate} />;
+  if (currentPage === 'admin') return <AdminPanel onNavigate={navigate} />;
 
   return (
     <div className="app-root">
