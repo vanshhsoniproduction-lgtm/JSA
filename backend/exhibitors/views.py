@@ -35,7 +35,7 @@ def create_payment_order(exhibitor, amount: Decimal, purpose: str, target_stall_
     site_settings = SiteSettings.get_solo()
     amount_paise = int(amount * 100)
 
-    if site_settings.mock_payment_mode or not settings.RAZORPAY_KEY_ID.startswith('rzp_live_') and 'placeholder' in settings.RAZORPAY_KEY_ID:
+    if site_settings.mock_payment_mode or (not settings.RAZORPAY_KEY_ID.startswith('rzp_live_') and 'placeholder' in settings.RAZORPAY_KEY_ID):
         order_id = f"order_mock_{uuid.uuid4().hex[:14]}"
         tx = PaymentTransaction.objects.create(
             exhibitor=exhibitor,
@@ -114,7 +114,7 @@ def new_booking(request):
     if not gstin:
         return Response({'error': 'Company GSTIN is required.'}, status=status.HTTP_400_BAD_REQUEST)
     if Exhibitor.objects.filter(company_gstin=gstin).exists():
-        return Response({'error': 'An exhibitor with this GSTIN already exists. Please use Existing User booking.'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'error': 'An exhibitor with this GSTIN already exists. Please use Existing Exhibitor verification.'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         stall_size = int(data.get('stall_size', 9))
@@ -140,7 +140,8 @@ def new_booking(request):
         'company_state': data.get('company_state', ''),
         'company_country': data.get('company_country', 'India'),
         'coordinator_mobile': data.get('coordinator_mobile', ''),
-        'contact_person': data.get('contact_person', ''),
+        'contact_person': data.get('contact_person', '') or data.get('name', ''),
+        'location_preference': 'new',
         'status': 'pending',
         'payment_status': 'unpaid' if site_settings.payment_enabled else 'paid',
     })
@@ -185,6 +186,13 @@ def upgrade_booking(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+    loc_pref = (data.get('location_preference') or 'same').strip().lower()
+    if loc_pref not in ('same', 'relocate'):
+        return Response(
+            {'error': 'Invalid booth location preference. Choose Same Location or Relocation.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     editable_fields = [
         'name', 'mobile', 'email', 'company_email', 'company_contact',
         'company_city', 'company_state', 'company_country',
@@ -193,6 +201,8 @@ def upgrade_booking(request):
     for field in editable_fields:
         if field in data and data[field] is not None:
             setattr(exhibitor, field, data[field])
+
+    exhibitor.location_preference = loc_pref
 
     site_settings = SiteSettings.get_solo()
     old_stall_size = exhibitor.stall_size

@@ -489,16 +489,16 @@ export default function App() {
         <header className={`island-navbar ${mobileMenuOpen ? 'is-expanded' : ''}`}>
           <div className="island-nav-top-row">
             {/* Brand Logo & Name */}
-            <div 
-              className="island-brand" 
+            <div
+              className="island-brand"
               onClick={() => {
                 setCurrentPage('home');
                 setMobileMenuOpen(false);
-              }} 
-              role="button" 
+              }}
+              role="button"
               tabIndex={0}
             >
-              <img src="/jsa-show-logo.jpg" alt="JSA Logo" className="island-logo" />
+              <img src="/Logo_01.png" alt="JSA Logo" className="island-logo" />
               <div className="island-brand-titles">
                 <span className="island-title font-luxury">JSA Silver Show</span>
               </div>
@@ -507,7 +507,7 @@ export default function App() {
             {/* Center Links Segmented Control with Bouncy Traveling Glider */}
             <nav className="island-nav-links" ref={navLinksRef}>
               {/* Travelling Active Capsule */}
-              <div 
+              <div
                 className={`nav-capsule-glider ${isBouncing ? 'is-bouncing' : ''} ${!hasGliderInitialized ? 'no-transition' : ''}`}
                 style={{
                   left: `${gliderStyle.left}px`,
@@ -522,7 +522,7 @@ export default function App() {
               </div>
 
               {NAV_ITEMS.map((item) => (
-                <button 
+                <button
                   key={item.id}
                   ref={(el) => { navBtnRefs.current[item.id] = el; }}
                   className={`island-link ${currentPage === item.id ? 'active' : ''}`}
@@ -535,7 +535,7 @@ export default function App() {
 
             {/* Mobile Toggle */}
             <div className="island-right">
-              <button 
+              <button
                 className={`island-mobile-toggle ${mobileMenuOpen ? 'is-active' : ''}`}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -550,12 +550,12 @@ export default function App() {
             <div className="island-mobile-expand-inner">
               <div className="drawer-links">
                 {NAV_ITEMS.map((item) => (
-                  <button 
+                  <button
                     key={item.id}
-                    onClick={() => { 
-                      setMobileMenuOpen(false); 
-                      navigate(item.id); 
-                    }} 
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      navigate(item.id);
+                    }}
                     className={`drawer-link-btn ${currentPage === item.id ? 'active' : ''}`}
                   >
                     <span>{item.label}</span>
@@ -570,10 +570,10 @@ export default function App() {
 
       {/* Backdrop for click-outside collapse on mobile */}
       {mobileMenuOpen && (
-        <div 
-          className="mobile-nav-backdrop" 
-          onClick={() => setMobileMenuOpen(false)} 
-          aria-hidden="true" 
+        <div
+          className="mobile-nav-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
         />
       )}
 
@@ -587,7 +587,7 @@ export default function App() {
             {/* Background Faded Crossfading Images */}
             <div className="hero-bg-carousel">
               {heroCarouselImages.map((imgUrl, index) => (
-                <div 
+                <div
                   key={index}
                   className={`hero-bg-slide ${currentSlide === index ? 'active' : ''}`}
                   style={{ backgroundImage: `url("${encodeURI(imgUrl)}")` }}
@@ -618,8 +618,8 @@ export default function App() {
                 <div className="hero-cta-row">
 
 
-                  <button 
-                    onClick={() => navigate('book-stall')} 
+                  <button
+                    onClick={() => navigate('book-stall')}
                     className="btn-hero-secondary"
                   >
                     <span>EXHIBITOR INTENT</span>
@@ -714,16 +714,16 @@ export default function App() {
                       </div>
 
                       <div className="venue-header-actions">
-                        <a 
-                          href="https://www.google.com/maps/search/?api=1&query=Birla+Auditorium+Jaipur" 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
+                        <a
+                          href="https://www.google.com/maps/search/?api=1&query=Birla+Auditorium+Jaipur"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="btn-capsule-primary"
                         >
                           <Navigation size={15} />
                           <span>GET DIRECTIONS</span>
                         </a>
-                        <button 
+                        <button
                           onClick={goToForm}
                           className="btn-capsule-secondary"
                         >
@@ -777,9 +777,9 @@ export default function App() {
                       {/* Right: Architectural Photograph of Birla Auditorium in rounded capsule frame */}
                       <div className="venue-capsule-photo-wrap">
                         <div className="venue-photo-inner-capsule">
-                          <img 
-                            src="/birla-auditorium.jpg" 
-                            alt="BM Birla Auditorium & Convention Centre, Jaipur" 
+                          <img
+                            src="/birla-auditorium.jpg"
+                            alt="BM Birla Auditorium & Convention Centre, Jaipur"
                             className="venue-photo-img"
                             loading="lazy"
                           />
@@ -788,9 +788,9 @@ export default function App() {
                               <MapPin size={13} />
                               <span>Statue Circle, C Scheme, Jaipur</span>
                             </span>
-                            <a 
-                              href="https://www.google.com/maps/search/?api=1&query=Birla+Auditorium+Jaipur" 
-                              target="_blank" 
+                            <a
+                              href="https://www.google.com/maps/search/?api=1&query=Birla+Auditorium+Jaipur"
+                              target="_blank"
                               rel="noopener noreferrer"
                               className="venue-photo-action-btn"
                               aria-label="Open in Google Maps"
@@ -806,7 +806,7 @@ export default function App() {
                 </RevealSection>
               </div>
             </section>
- 
+
             {/* JAIPUR PARALLAX WINDOW REVEAL — SINGLE ELEGANT PARAGRAPH */}
             <section className="jaipur-window-reveal-section">
               <div className="jaipur-reveal-overlay"></div>
@@ -835,15 +835,15 @@ export default function App() {
                       <p className="section-lead">Apex jewellery bodies and regional Sarafa Sansthans extending their esteemed patronship to JSA Silver Show 2027.</p>
                     </div>
                     <div className="scroll-arrow-controls">
-                      <button 
-                        onClick={() => scrollContainer(assocScrollRef, -320)} 
+                      <button
+                        onClick={() => scrollContainer(assocScrollRef, -320)}
                         className="btn-scroll-arrow"
                         aria-label="Scroll left"
                       >
                         <ChevronLeft size={18} />
                       </button>
-                      <button 
-                        onClick={() => scrollContainer(assocScrollRef, 320)} 
+                      <button
+                        onClick={() => scrollContainer(assocScrollRef, 320)}
                         className="btn-scroll-arrow"
                         aria-label="Scroll right"
                       >
@@ -853,15 +853,15 @@ export default function App() {
                   </div>
                 </RevealSection>
 
-                <div 
+                <div
                   ref={assocScrollRef}
                   className="horizontal-cards-scroller"
                 >
                   {SUPPORTING_ASSOCIATIONS.map((leader, idx) => (
                     <div key={idx} className="assoc-leader-card au-member-card">
                       <div className="au-member-frame">
-                        <img 
-                          src={`/Photos/Supporting%20Associations/${encodeURIComponent(leader.name)}.png`} 
+                        <img
+                          src={`/Photos/Supporting%20Associations/${encodeURIComponent(leader.name)}.png`}
                           alt={leader.name}
                           loading="lazy"
                           onError={(e) => {
@@ -895,15 +895,15 @@ export default function App() {
                       <p className="section-lead">Distinguished manufacturers, wholesalers, export houses, and master artisans participating in JSA Silver Show 2027.</p>
                     </div>
                     <div className="scroll-arrow-controls">
-                      <button 
-                        onClick={() => scrollContainer(exhibitorsScrollRef, -320)} 
+                      <button
+                        onClick={() => scrollContainer(exhibitorsScrollRef, -320)}
                         className="btn-scroll-arrow"
                         aria-label="Scroll left"
                       >
                         <ChevronLeft size={18} />
                       </button>
-                      <button 
-                        onClick={() => scrollContainer(exhibitorsScrollRef, 320)} 
+                      <button
+                        onClick={() => scrollContainer(exhibitorsScrollRef, 320)}
                         className="btn-scroll-arrow"
                         aria-label="Scroll right"
                       >
@@ -913,7 +913,7 @@ export default function App() {
                   </div>
                 </RevealSection>
 
-                <div 
+                <div
                   ref={exhibitorsScrollRef}
                   className="horizontal-cards-scroller exhibitors-scroller"
                 >
@@ -921,10 +921,10 @@ export default function App() {
                     <div key={idx} className="exhibitor-badge-card">
                       {item.logo ? (
                         <div className="exhibitor-logo-box">
-                          <img 
-                            src={encodeURI(item.logo)} 
+                          <img
+                            src={encodeURI(item.logo)}
                             alt={`${item.name} logo`}
-                            className="exhibitor-logo-img" 
+                            className="exhibitor-logo-img"
                             loading="lazy"
                             onError={(e) => {
                               e.currentTarget.style.display = 'none';
@@ -1055,9 +1055,9 @@ export default function App() {
                       </div>
 
                       <div className="insta-card-action">
-                        <a 
-                          href="https://www.instagram.com/jsasilvershow/" 
-                          target="_blank" 
+                        <a
+                          href="https://www.instagram.com/jsasilvershow/"
+                          target="_blank"
                           rel="noopener noreferrer"
                           className="btn-insta-follow"
                         >
@@ -1072,94 +1072,94 @@ export default function App() {
               </div>
             </section>
 
-          {/* INSIDE THE ASSOCIATION (VIDEO) */}
-          <section className="section-space">
-            <div className="container">
-              <RevealSection>
-                <div className="section-head">
-                  <span className="section-kicker">INSIDE THE ASSOCIATION</span>
-                  <h2 className="section-title font-serif">A glimpse into our recent meeting.</h2>
-                  <p className="section-lead">Watch highlights from our latest association meet — discussions on trade growth, member welfare, and the road ahead for Jaipur's silver industry.</p>
-                </div>
-
-                <div 
-                  className="video-minimal-card" 
-                  style={{ pointerEvents: 'none', userSelect: 'none', cursor: 'default' }}
-                >
-                  <iframe 
-                    src="https://www.youtube-nocookie.com/embed/X8rk9yWXnBg?autoplay=1&mute=1&loop=1&playlist=X8rk9yWXnBg&controls=0&showinfo=0&rel=0&modestbranding=1" 
-                    title="JSA Silver Show Highlights"
-                    style={{ width: '100%', height: '100%', border: 'none', pointerEvents: 'none' }}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                  />
-                </div>
-              </RevealSection>
-            </div>
-          </section>
-
-
-
-          {/* NEWS & EVENTS SECTION (3 RECTANGLE CARDS IN SINGLE HORIZONTAL ROW / MOBILE SCROLLABLE) */}
-          <section className="section-space news-events-section bg-tint border-top-clean border-bottom-clean">
-            <div className="container">
-              <RevealSection>
-                <div className="section-head-with-controls">
-                  <div>
-                    <span className="section-kicker">UPDATES &amp; PRESS</span>
-                    <h2 className="section-title font-serif">News &amp; Events</h2>
-                    <p className="section-lead">Stay informed with the latest announcements, media releases, and milestones from JSA Silver Show 2027.</p>
+            {/* INSIDE THE ASSOCIATION (VIDEO) */}
+            <section className="section-space">
+              <div className="container">
+                <RevealSection>
+                  <div className="section-head">
+                    <span className="section-kicker">INSIDE THE ASSOCIATION</span>
+                    <h2 className="section-title font-serif">A glimpse into our recent meeting.</h2>
+                    <p className="section-lead">Watch highlights from our latest association meet — discussions on trade growth, member welfare, and the road ahead for Jaipur's silver industry.</p>
                   </div>
-                  <div className="scroll-arrow-controls mobile-only-flex">
-                    <button 
-                      onClick={() => scrollContainer(newsScrollRef, -320)} 
-                      className="btn-scroll-arrow"
-                      aria-label="Scroll left"
-                    >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <button 
-                      onClick={() => scrollContainer(newsScrollRef, 320)} 
-                      className="btn-scroll-arrow"
-                      aria-label="Scroll right"
-                    >
-                      <ChevronRight size={18} />
-                    </button>
-                  </div>
-                </div>
-              </RevealSection>
 
-              <div 
-                ref={newsScrollRef}
-                className="news-cards-row"
-              >
-                {NEWS_EVENTS.map((item, idx) => (
-                  <div key={idx} className="news-rectangle-card">
-                    <div className="news-card-image-wrap">
-                      <img 
-                        src={item.image} 
-                        alt={item.title} 
-                        className="news-card-image"
-                        loading="lazy" 
-                      />
-                      <span className="news-tag-badge overlay">{item.tag}</span>
+                  <div
+                    className="video-minimal-card"
+                    style={{ pointerEvents: 'none', userSelect: 'none', cursor: 'default' }}
+                  >
+                    <iframe
+                      src="https://www.youtube-nocookie.com/embed/X8rk9yWXnBg?autoplay=1&mute=1&loop=1&playlist=X8rk9yWXnBg&controls=0&showinfo=0&rel=0&modestbranding=1"
+                      title="JSA Silver Show Highlights"
+                      style={{ width: '100%', height: '100%', border: 'none', pointerEvents: 'none' }}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    />
+                  </div>
+                </RevealSection>
+              </div>
+            </section>
+
+
+
+            {/* NEWS & EVENTS SECTION (3 RECTANGLE CARDS IN SINGLE HORIZONTAL ROW / MOBILE SCROLLABLE) */}
+            <section className="section-space news-events-section bg-tint border-top-clean border-bottom-clean">
+              <div className="container">
+                <RevealSection>
+                  <div className="section-head-with-controls">
+                    <div>
+                      <span className="section-kicker">UPDATES &amp; PRESS</span>
+                      <h2 className="section-title font-serif">News &amp; Events</h2>
+                      <p className="section-lead">Stay informed with the latest announcements, media releases, and milestones from JSA Silver Show 2027.</p>
                     </div>
-                    <div className="news-card-body">
-                      <div className="news-card-meta">
-                        <Calendar size={13} />
-                        <span>{item.date}</span>
-                      </div>
-                      <h3 className="news-card-title font-serif">{item.title}</h3>
-                      <p className="news-card-desc">{item.desc}</p>
-                      <button onClick={goToForm} className="news-card-link-btn">
-                        <span>Read Full Release</span>
-                        <ArrowRight size={14} />
+                    <div className="scroll-arrow-controls mobile-only-flex">
+                      <button
+                        onClick={() => scrollContainer(newsScrollRef, -320)}
+                        className="btn-scroll-arrow"
+                        aria-label="Scroll left"
+                      >
+                        <ChevronLeft size={18} />
+                      </button>
+                      <button
+                        onClick={() => scrollContainer(newsScrollRef, 320)}
+                        className="btn-scroll-arrow"
+                        aria-label="Scroll right"
+                      >
+                        <ChevronRight size={18} />
                       </button>
                     </div>
                   </div>
-                ))}
+                </RevealSection>
+
+                <div
+                  ref={newsScrollRef}
+                  className="news-cards-row"
+                >
+                  {NEWS_EVENTS.map((item, idx) => (
+                    <div key={idx} className="news-rectangle-card">
+                      <div className="news-card-image-wrap">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="news-card-image"
+                          loading="lazy"
+                        />
+                        <span className="news-tag-badge overlay">{item.tag}</span>
+                      </div>
+                      <div className="news-card-body">
+                        <div className="news-card-meta">
+                          <Calendar size={13} />
+                          <span>{item.date}</span>
+                        </div>
+                        <h3 className="news-card-title font-serif">{item.title}</h3>
+                        <p className="news-card-desc">{item.desc}</p>
+                        <button onClick={goToForm} className="news-card-link-btn">
+                          <span>Read Full Release</span>
+                          <ArrowRight size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
           </div>
         </main>
       )}
@@ -1235,9 +1235,9 @@ export default function App() {
                   {ADVISORY_MEMBERS.map((m, i) => (
                     <div key={i} className="au-member-card">
                       <div className="au-member-frame">
-                        <img 
-                          src={m.img} 
-                          alt={m.name} 
+                        <img
+                          src={m.img}
+                          alt={m.name}
                           loading="lazy"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
@@ -1275,9 +1275,9 @@ export default function App() {
                   {BOARD_OF_TRUSTEES.map((t, i) => (
                     <div key={i} className="au-member-card">
                       <div className="au-member-frame">
-                        <img 
-                          src={t.img} 
-                          alt={t.name} 
+                        <img
+                          src={t.img}
+                          alt={t.name}
                           loading="lazy"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
@@ -1318,9 +1318,9 @@ export default function App() {
                   {SHOW_COMMITTEE.map((m, i) => (
                     <div key={i} className="au-member-card">
                       <div className="au-member-frame">
-                        <img 
-                          src={m.img} 
-                          alt={m.name} 
+                        <img
+                          src={m.img}
+                          alt={m.name}
                           loading="lazy"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
@@ -1347,7 +1347,7 @@ export default function App() {
         </main>
       )}
 
-            {/* ========================================================
+      {/* ========================================================
           PAGE 3: EXHIBITOR PROFILE
           ======================================================== */}
       {currentPage === 'exhibitor-alerts' && (
@@ -1371,7 +1371,7 @@ export default function App() {
                     The exhibition welcomes businesses, manufacturers, wholesalers, artisans, designers, and brands operating across the silver jewellery and lifestyle ecosystem.
                   </p>
                   <div className="portal-hero-actions">
-                    <button 
+                    <button
                       onClick={goToForm}
                       className="btn-portal-primary"
                     >
@@ -1379,8 +1379,8 @@ export default function App() {
                       <span>BOOK A BOOTH / EXHIBITOR INTENT</span>
                       <ArrowRight size={14} />
                     </button>
-                    <button 
-                      onClick={() => setCurrentPage('contact')} 
+                    <button
+                      onClick={() => setCurrentPage('contact')}
                       className="btn-portal-secondary"
                     >
                       <Phone size={15} />
@@ -1549,7 +1549,7 @@ export default function App() {
                     The exhibition brings together buyers, retailers, designers, industry professionals, institutions, and jewellery enthusiasts looking to discover new products, suppliers, and business opportunities.
                   </p>
                   <div className="portal-hero-actions">
-                    <button 
+                    <button
                       onClick={goToForm}
                       className="btn-portal-primary"
                     >
@@ -1557,8 +1557,8 @@ export default function App() {
                       <span>REGISTER AS VISITOR (FREE PASS)</span>
                       <ArrowRight size={14} />
                     </button>
-                    <button 
-                      onClick={() => setCurrentPage('contact')} 
+                    <button
+                      onClick={() => setCurrentPage('contact')}
                       className="btn-portal-secondary"
                     >
                       <MapPin size={15} />
@@ -1763,7 +1763,7 @@ export default function App() {
       )}
 
 
-{/* ========================================================
+      {/* ========================================================
           PAGE 5: GALLERY
           ======================================================== */}
       {currentPage === 'gallery' && (
@@ -1781,19 +1781,19 @@ export default function App() {
           <div className="section-space">
             <div className="container">
               <div className="gallery-tabs-clean">
-                <button 
+                <button
                   className={`gtab ${galleryFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setGalleryFilter('all')}
                 >
                   All
                 </button>
-                <button 
+                <button
                   className={`gtab ${galleryFilter === 'exhibition' ? 'active' : ''}`}
                   onClick={() => setGalleryFilter('exhibition')}
                 >
                   Exhibition Floor
                 </button>
-                <button 
+                <button
                   className={`gtab ${galleryFilter === 'jewellery' ? 'active' : ''}`}
                   onClick={() => setGalleryFilter('jewellery')}
                 >
@@ -1833,7 +1833,7 @@ export default function App() {
           ======================================================== */}
       {currentPage === 'contact' && (
         <main className="page-content">
-          <ContactPage 
+          <ContactPage
             onGoHome={() => setCurrentPage('home')}
             onGoToForm={goToForm}
           />
@@ -1861,11 +1861,11 @@ export default function App() {
                 {NEWS_EVENTS.map((item, idx) => (
                   <div key={idx} className="news-rectangle-card">
                     <div className="news-card-image-wrap">
-                      <img 
-                        src={item.image} 
-                        alt={item.title} 
+                      <img
+                        src={item.image}
+                        alt={item.title}
                         className="news-card-image"
-                        loading="lazy" 
+                        loading="lazy"
                       />
                       <span className="news-tag-badge overlay">{item.tag}</span>
                     </div>
@@ -1930,15 +1930,15 @@ export default function App() {
                   Whether you're an artisan, trader, manufacturer, or exporter — pre-register now for complimentary direct access, B2B sourcing lounges, and verified hall passes.
                 </p>
                 <div className="cta-btn-cluster">
-                  <button 
+                  <button
                     onClick={goToForm}
                     className="btn-cta-primary"
                   >
                     <span>Register as Visitor (Free Pass)</span>
                     <ArrowRight size={16} />
                   </button>
-                  <button 
-                    onClick={goToForm} 
+                  <button
+                    onClick={goToForm}
                     className="btn-cta-secondary"
                   >
                     <span>Book a Booth / Exhibitor Intent</span>
@@ -1972,10 +1972,10 @@ export default function App() {
               </p>
 
               <div className="footer-social-row">
-                <a 
-                  href="https://www.instagram.com/jsasilvershow/" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://www.instagram.com/jsasilvershow/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="f-insta-circle-btn"
                   aria-label="Instagram Profile"
                   title="Follow @jsasilvershow on Instagram"

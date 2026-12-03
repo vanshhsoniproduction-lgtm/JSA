@@ -31,6 +31,12 @@ class SiteSettings(models.Model):
 
 
 class Exhibitor(models.Model):
+    LOCATION_PREF_CHOICES = [
+        ('new', 'New Booking'),
+        ('same', 'Same Location'),
+        ('relocate', 'Relocation'),
+    ]
+
     serial_no = models.IntegerField(null=True, blank=True)
     reg_no = models.CharField(max_length=20, unique=True, blank=True)
     name = models.CharField(max_length=255)
@@ -52,6 +58,12 @@ class Exhibitor(models.Model):
     status = models.CharField(max_length=30, default='pending')
     section = models.CharField(max_length=100, blank=True, default='')
     location = models.CharField(max_length=150, blank=True, default='')
+    location_preference = models.CharField(
+        max_length=20,
+        choices=LOCATION_PREF_CHOICES,
+        default='new',
+        blank=True,
+    )
     owner_limits = models.IntegerField(default=3)
     owner_count = models.IntegerField(default=1)
     is_existing_imported = models.BooleanField(default=False)

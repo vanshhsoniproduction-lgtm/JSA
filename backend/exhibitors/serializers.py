@@ -18,7 +18,7 @@ class ExhibitorSerializer(serializers.ModelSerializer):
             'company_city', 'company_state', 'company_country',
             'coordinator_mobile', 'contact_person', 'status', 'section',
             'location', 'owner_limits', 'owner_count', 'is_existing_imported',
-            'payment_status', 'amount_paid', 'created_at', 'updated_at',
+            'payment_status', 'amount_paid', 'created_at', 'updated_at','location_preference'
         ]
         read_only_fields = ['id', 'reg_no', 'company_barcode', 'owner_limits', 'created_at', 'updated_at']
 
