@@ -326,7 +326,7 @@ export default function App() {
   const getPageFromPath = () => {
     const p = window.location.pathname.toLowerCase();
     if (p.startsWith('/admin')) return 'admin';
-    if (p.includes('/forms/exibhiter') || p.includes('/forms/exhibitor')) return 'book-stall';
+    if (p.includes('/forms/exhibitor') || p.includes('/forms/exhibitor')) return 'book-stall';
     if (p.startsWith('/allotment')) return 'check-allotment';
     if (p.startsWith('/contact')) return 'contact';
     if (p.startsWith('/sponsorship')) return 'sponsorship';
@@ -338,7 +338,7 @@ export default function App() {
   const navigate = (page) => {
     const pathMap = {
       home: '/',
-      'book-stall': '/forms/exibhiter',
+      'book-stall': '/forms/exhibitor',
       'check-allotment': '/allotment',
       admin: '/admin',
     };
@@ -413,8 +413,8 @@ export default function App() {
   const FORM_URL = 'https://www.forms.jsasilvershow.com/';
 
   const goToForm = () => {
-      navigate('book-stall');
-    };
+    navigate('book-stall');
+  };
 
   useEffect(() => {
     // Scroll to top whenever page changes
@@ -428,7 +428,7 @@ export default function App() {
       const path = window.location.pathname.toLowerCase();
       if (hash.includes('admin') || path.includes('admin')) {
         setCurrentPage('admin');
-      } else if (path.includes('/forms/exibhiter') || path.includes('/forms/exhibitor') || hash.includes('register') || path.includes('register')) {
+      } else if (path.includes('/forms/exhibitor') || path.includes('/forms/exhibitor') || hash.includes('register') || path.includes('register')) {
         setCurrentPage('book-stall');
       } else if (path.startsWith('/allotment')) {
         setCurrentPage('check-allotment');
