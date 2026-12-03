@@ -24,9 +24,17 @@ export default function CheckAllotmentPage() {
   };
 
   return (
-    <div className="jsa-portal-wrap">
+    <div className="jsa-portal-wrap jsa-standalone">
+      <div className="jsa-standalone-header" style={{ maxWidth: 680, margin: '0 auto 20px' }}>
+        <div>
+          <span className="jsa-standalone-kicker">JSA SILVER SHOW 2026</span>
+          <h2 style={{ margin: '4px 0 0' }}>Check Stall Allotment</h2>
+        </div>
+        <a href="/" className="jsa-btn jsa-btn-secondary" style={{ textDecoration: 'none' }}>
+          ← Back to Home
+        </a>
+      </div>
       <div className="jsa-card" style={{ maxWidth: 680, margin: '0 auto' }}>
-        <h2 style={{ marginTop: 0 }}>Check Stall Allotment</h2>
         <p style={{ color: '#64748b' }}>Enter your Company GSTIN to view your allotted stall number and details.</p>
 
         <form onSubmit={handleCheck} style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>

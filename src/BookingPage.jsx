@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest } from './api';
 import './JsaPortal.css';
 
-const STALL_SIZES = [1, 3, 6, 9, 12, 18, 27, 36];
+const STALL_SIZES = [9, 12, 18, 21, 28, 36, 48];
 
 export default function BookingPage() {
   const [mode, setMode] = useState('new'); // 'new' | 'existing'
@@ -13,6 +13,7 @@ export default function BookingPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [mockPayment, setMockPayment] = useState(null);
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
@@ -159,9 +160,17 @@ export default function BookingPage() {
       : Math.max(0, Number((calcPrice(Number(form.stall_size)) - calcPrice(currentSize)).toFixed(2)));
 
   return (
-    <div className="jsa-portal-wrap">
+    <div className="jsa-portal-wrap jsa-standalone">
+      <div className="jsa-standalone-header">
+        <div>
+          <span className="jsa-standalone-kicker">JSA SILVER SHOW 2026</span>
+          <h2 style={{ margin: '4px 0 0' }}>Exhibitor Stall Booking</h2>
+        </div>
+        <a href="/" className="jsa-btn jsa-btn-secondary" style={{ textDecoration: 'none' }}>
+          ← Back to Home
+        </a>
+      </div>
       <div className="jsa-card">
-        <h2 style={{ marginTop: 0 }}>Exhibitor Stall Booking</h2>
 
         <div className="jsa-tabs">
           <button
@@ -278,11 +287,28 @@ export default function BookingPage() {
               </div>
             </div>
 
-            <div style={{ marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ marginTop: 20 }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: '0.9rem', color: '#334155', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={acceptedPolicies}
+                  onChange={(e) => setAcceptedPolicies(e.target.checked)}
+                  required
+                  style={{ marginTop: 3 }}
+                />
+                <span>
+                  I agree to the <strong>Terms & Conditions</strong>, <strong>Privacy Policy</strong>,{' '}
+                  <strong>Refund & Cancellation Policy</strong> (all payments are non-refundable), and{' '}
+                  <strong>Shipping & Delivery Policy</strong>.
+                </span>
+              </label>
+            </div>
+
+            <div style={{ marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
               <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
                 Payable Amount: ₹{payableAmount}
               </div>
-              <button type="submit" className="jsa-btn" disabled={loading}>
+              <button type="submit" className="jsa-btn" disabled={loading || !acceptedPolicies}>
                 {loading
                   ? 'Processing...'
                   : payableAmount > 0 && settings?.payment_enabled

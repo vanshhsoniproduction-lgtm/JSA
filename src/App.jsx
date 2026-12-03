@@ -323,9 +323,13 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState(() =>
-    window.location.pathname === '/admin' ? 'admin' : 'home'
-  );
+  const [currentPage, setCurrentPage] = useState(() => {
+    const p = window.location.pathname.toLowerCase();
+    if (p.startsWith('/admin')) return 'admin';
+    if (p.includes('/forms/exibhiter') || p.includes('/forms/exhibitor')) return 'book-stall';
+    if (p.startsWith('/allotment')) return 'check-allotment';
+    return 'home';
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [galleryFilter, setGalleryFilter] = useState('all');
@@ -399,8 +403,10 @@ export default function App() {
       const path = window.location.pathname.toLowerCase();
       if (hash.includes('admin') || path.includes('admin')) {
         setCurrentPage('admin');
-      } else if (hash.includes('register') || path.includes('register')) {
+      } else if (path.includes('/forms/exibhiter') || path.includes('/forms/exhibitor') || hash.includes('register') || path.includes('register')) {
         setCurrentPage('book-stall');
+      } else if (path.startsWith('/allotment')) {
+        setCurrentPage('check-allotment');
       } else if (hash === '#contact' || hash === '#/contact' || path.includes('contact')) {
         setCurrentPage('contact');
       } else if (hash.includes('sponsor')) {
@@ -448,6 +454,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setMobileMenuOpen(false);
   }, [currentPage]);
+
+  if (currentPage === 'book-stall') return <BookingPage />;
+  if (currentPage === 'check-allotment') return <CheckAllotmentPage />;
+  if (currentPage === 'admin') return <AdminPanel />;
 
   return (
     <div className="app-root">
