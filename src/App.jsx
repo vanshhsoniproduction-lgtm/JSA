@@ -616,13 +616,7 @@ export default function App() {
                 </div>
 
                 <div className="hero-cta-row">
-                  <button 
-                    onClick={goToForm}
-                    className="btn-hero-primary"
-                  >
-                    <span>REGISTER AS VISITOR (FREE)</span>
-                    <ArrowRight size={15} />
-                  </button>
+
 
                   <button 
                     onClick={() => navigate('book-stall')} 
