@@ -610,7 +610,7 @@ const goToForm = () => {
 
                 <div className="hero-subheading-line hero-badge-glow">
                   <span className="live-sparkle-dot"></span>
-                  <span>12, 13, 14 NOVEMBER 2027 • BM BIRLA AUDITORIUM, JAIPUR</span>
+                  <span>13,14,15 NOVEMBER 2027 • BM BIRLA AUDITORIUM, JAIPUR</span>
                 </div>
 
                 <div className="hero-cta-row">
@@ -1919,7 +1919,7 @@ const goToForm = () => {
               <div className="cta-banner-content">
                 <span className="cta-pill-kicker">
                   <span className="live-sparkle-dot"></span>
-                  12, 13, 14 NOVEMBER 2027 • BM BIRLA AUDITORIUM, JAIPUR
+                  13,14,15 NOVEMBER 2027 • BM BIRLA AUDITORIUM, JAIPUR
                 </span>
                 <h2 className="cta-banner-title font-luxury">
                   Be Part of Jaipur's Silver Legacy

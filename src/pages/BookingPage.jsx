@@ -412,8 +412,7 @@ export default function BookingPage({ onNavigate }) {
               <div className="intent-kicker">JSA SILVER SHOW 2027</div>
               <h1 className="intent-title">Exhibitor Intent & Stall Booking</h1>
               <div className="intent-dates-pill">
-                12, 13 & 14 November 2027 • Jaipur
-              </div>
+                12, 14 & 15 November 2027 • Jaipur              </div>
             </div>
           </div>
 
@@ -423,20 +422,14 @@ export default function BookingPage({ onNavigate }) {
               Welcome to the official exhibitor registration portal for JSA Silver Show 2027. Both new exhibitors and 2026 returning exhibitors can select their desired booth size (including upgrades or downgrades) and confirm their participation online.
             </p>
 
-            <div className="intent-rate-banner">
-              <div>
-                <span className="rate-label">SELECTED STALL AREA</span>
-                <div className="rate-area-preview">
-                  {activeForm.stall_size} <span>sqm</span>
-                </div>
-              </div>
-              <div>
-                <span className="rate-label">TOTAL PAYABLE AMOUNT (2027)</span>
-                <div className="rate-price">
-                  ₹{payableAmount} <span>(Full Booking Fee)</span>
-                </div>
-              </div>
-            </div>
+<div className="intent-rate-banner">
+  <div>
+    <span className="rate-label">STALL BOOKING RATE</span>
+    <div className="rate-price">
+      ₹5,000 <span>per sq. meter</span>
+    </div>
+  </div>
+</div>
 
             {mode === 'existing' && existingRecord2026 && (
               <div className="intent-note-alert">
