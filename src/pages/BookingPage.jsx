@@ -412,7 +412,7 @@ export default function BookingPage({ onNavigate }) {
               <div className="intent-kicker">JSA SILVER SHOW 2027</div>
               <h1 className="intent-title">Exhibitor Intent & Stall Booking</h1>
               <div className="intent-dates-pill">
-                12, 14 & 15 November 2027 • Jaipur              </div>
+                13, 14 & 15 November 2027 • Jaipur              </div>
             </div>
           </div>
 
