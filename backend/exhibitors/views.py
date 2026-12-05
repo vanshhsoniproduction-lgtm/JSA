@@ -26,6 +26,8 @@ from .serializers import ExhibitorSerializer, SiteSettingsSerializer
 
 
 signer = TimestampSigner()
+
+
 def send_registration_email(exhibitor, payment_id=None):
     recipients = []
     if exhibitor.email:
@@ -34,6 +36,7 @@ def send_registration_email(exhibitor, payment_id=None):
         recipients.append(exhibitor.company_email.strip())
 
     if not recipients:
+        print(f"[SMTP Skip] No email provided for {exhibitor.company_name} ({exhibitor.reg_no})")
         return
 
     pref_map = {
@@ -86,6 +89,7 @@ def send_registration_email(exhibitor, payment_id=None):
 
     def _send():
         try:
+            print(f"[SMTP] Sending confirmation mail to {recipients}...")
             msg = EmailMultiAlternatives(
                 subject=subject,
                 body=text_content,
@@ -94,6 +98,7 @@ def send_registration_email(exhibitor, payment_id=None):
             )
             msg.attach_alternative(html_content, "text/html")
             msg.send(fail_silently=False)
+            print(f"[SMTP Success] Email sent to {recipients}")
         except Exception as e:
             print(f"[SMTP Error] Failed to send email to {recipients}: {e}")
 
@@ -461,6 +466,8 @@ def verify_payment(request):
     exhibitor.payment_status = 'paid'
     exhibitor.amount_paid = (exhibitor.amount_paid or Decimal('0.00')) + tx.amount
     exhibitor.save()
+
+    send_registration_email(exhibitor, payment_id=tx.razorpay_payment_id)
 
     return Response({'status': 'paid', 'exhibitor': ExhibitorSerializer(exhibitor).data})
 
