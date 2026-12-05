@@ -31,10 +31,14 @@ export default function AdminPanel({ onNavigate }) {
   });
 
   const [loading, setLoading] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
 
-  const authHeaders = { Authorization: `Bearer ${token}` };
+  const authHeaders = {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
 
   const loadData = async () => {
     if (!token) return;
@@ -92,7 +96,9 @@ export default function AdminPanel({ onNavigate }) {
   const handleExportExcel = async () => {
     setError('');
     try {
-      const res = await fetch(`${API_BASE}/admin/exhibitors/export/`, { headers: authHeaders });
+      const res = await fetch(`${API_BASE}/admin/exhibitors/export/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (!res.ok) throw new Error('Export failed');
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
@@ -112,16 +118,27 @@ export default function AdminPanel({ onNavigate }) {
     e.preventDefault();
     setError('');
     setMsg('');
+    setSavingSettings(true);
     try {
+      const payload = {
+        allotment_active: Boolean(settings.allotment_active),
+        payment_enabled: Boolean(settings.payment_enabled),
+        mock_payment_mode: Boolean(settings.mock_payment_mode),
+        base_price: settings.base_price,
+        price_increment: settings.price_increment,
+      };
+
       const updated = await apiRequest('/admin/settings/', {
         method: 'PATCH',
         headers: authHeaders,
-        body: JSON.stringify(settings),
+        body: JSON.stringify(payload),
       });
       setSettings(updated);
       setMsg('Portal settings updated successfully.');
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSavingSettings(false);
     }
   };
 
@@ -317,21 +334,33 @@ export default function AdminPanel({ onNavigate }) {
               <button
                 type="button"
                 className={`adm-tab ${tab === 'exhibitors' ? 'active' : ''}`}
-                onClick={() => setTab('exhibitors')}
+                onClick={() => {
+                  setTab('exhibitors');
+                  setError('');
+                  setMsg('');
+                }}
               >
                 2027 Database ({exhibitors.length})
               </button>
               <button
                 type="button"
                 className={`adm-tab ${tab === 'compare' ? 'active' : ''}`}
-                onClick={() => setTab('compare')}
+                onClick={() => {
+                  setTab('compare');
+                  setError('');
+                  setMsg('');
+                }}
               >
                 2026 Excel & Comparison
               </button>
               <button
                 type="button"
                 className={`adm-tab ${tab === 'settings' ? 'active' : ''}`}
-                onClick={() => setTab('settings')}
+                onClick={() => {
+                  setTab('settings');
+                  setError('');
+                  setMsg('');
+                }}
               >
                 Settings & Razorpay
               </button>
@@ -829,8 +858,8 @@ export default function AdminPanel({ onNavigate }) {
               </div>
 
               <div style={{ marginTop: 20 }}>
-                <button type="submit" className="intent-btn-submit">
-                  Save Settings
+                <button type="submit" className="intent-btn-submit" disabled={savingSettings}>
+                  {savingSettings ? 'Saving...' : 'Save Settings'}
                 </button>
               </div>
             </form>
