@@ -9,7 +9,9 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font, PatternFill
 import razorpay
-
+import threading
+from django.core.mail import EmailMultiAlternatives
+from django.utils.html import strip_tags
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.signing import TimestampSigner, BadSignature, SignatureExpired
@@ -24,6 +26,78 @@ from .serializers import ExhibitorSerializer, SiteSettingsSerializer
 
 
 signer = TimestampSigner()
+def send_registration_email(exhibitor, payment_id=None):
+    recipients = []
+    if exhibitor.email:
+        recipients.append(exhibitor.email.strip())
+    if exhibitor.company_email and exhibitor.company_email.strip().lower() not in [r.lower() for r in recipients]:
+        recipients.append(exhibitor.company_email.strip())
+
+    if not recipients:
+        return
+
+    pref_map = {
+        'new': 'New Booking',
+        'same': 'Retain Same Location (as 2026)',
+        'relocate': 'Request Relocation',
+    }
+    loc_pref_label = pref_map.get(exhibitor.location_preference, exhibitor.location_preference)
+    booking_type = 'Existing 2026 Exhibitor' if exhibitor.is_existing_imported else 'New Exhibitor (2027)'
+
+    subject = f"Booking Confirmed: JSA Silver Show 2027 | Reg No: {exhibitor.reg_no}"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 620px; margin: auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+      <div style="background: #3b1332; color: #ffffff; padding: 20px 24px;">
+        <h2 style="margin: 0; font-size: 20px;">JSA Silver Show 2027</h2>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #f9a8d4;">13, 14 & 15 November 2027 • BM Birla Auditorium, Jaipur</p>
+      </div>
+      <div style="padding: 24px; color: #1e293b;">
+        <p>Dear <strong>{exhibitor.name}</strong>,</p>
+        <p>Thank you for registering for <strong>JSA Silver Show 2027</strong>. Your stall booking has been confirmed with the following details:</p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px;">
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Registration No</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.reg_no}</td></tr>
+          <tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Booking Category</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{booking_type}</td></tr>
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Company Name</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.company_name}</td></tr>
+          <tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Company GSTIN</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.company_gstin}</td></tr>
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Stall Area Booked</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>{exhibitor.stall_size} sqm</strong></td></tr>
+          <tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Location Preference</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{loc_pref_label}</td></tr>
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Company Email</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.company_email or '—'}</td></tr>
+          <tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Company Contact</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.company_contact or '—'}</td></tr>
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>City & State</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.company_city}, {exhibitor.company_state}</td></tr>
+          <tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Applicant Name</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.name}</td></tr>
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Primary Mobile</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.mobile}</td></tr>
+          <tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Applicant Email</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.email or '—'}</td></tr>
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Contact Person</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.contact_person or '—'}</td></tr>
+          <tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Coordinator Mobile</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{exhibitor.coordinator_mobile or '—'}</td></tr>
+          <tr style="background: #f8fafc;"><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Amount Paid</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>₹{exhibitor.amount_paid}</strong> ({exhibitor.payment_status.upper()})</td></tr>
+          {f'<tr><td style="padding: 8px 12px; border: 1px solid #e2e8f0;"><strong>Payment ID</strong></td><td style="padding: 8px 12px; border: 1px solid #e2e8f0;">{payment_id}</td></tr>' if payment_id else ''}
+        </table>
+
+        <p style="margin-top: 20px; font-size: 13px; color: #475569;">
+          Please keep your Registration No (<strong>{exhibitor.reg_no}</strong>) and GSTIN handy to check your stall allotment status on the portal once published.
+        </p>
+        <p style="margin-top: 16px;">Regards,<br><strong>JSA Secretariat</strong></p>
+      </div>
+    </div>
+    """
+    text_content = strip_tags(html_content)
+
+    def _send():
+        try:
+            msg = EmailMultiAlternatives(
+                subject=subject,
+                body=text_content,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=recipients,
+            )
+            msg.attach_alternative(html_content, "text/html")
+            msg.send(fail_silently=False)
+        except Exception as e:
+            print(f"[SMTP Error] Failed to send email to {recipients}: {e}")
+
+    threading.Thread(target=_send, daemon=True).start()
 
 
 def _get_2026_excel_path():
@@ -318,6 +392,7 @@ def new_booking(request):
     exhibitor = serializer.save()
 
     if not site_settings.payment_enabled:
+        send_registration_email(exhibitor)
         return Response({
             'exhibitor': ExhibitorSerializer(exhibitor).data,
             'payment_required': False,
@@ -419,6 +494,7 @@ def razorpay_webhook(request):
                 exhibitor.payment_status = 'paid'
                 exhibitor.amount_paid = (exhibitor.amount_paid or Decimal('0.00')) + tx.amount
                 exhibitor.save()
+                send_registration_email(exhibitor, payment_id=payment_id)
         except PaymentTransaction.DoesNotExist:
             pass
 
